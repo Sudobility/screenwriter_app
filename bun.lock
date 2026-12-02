@@ -19,7 +19,7 @@
         "@sudobility/printing": "^0.1.2",
         "@sudobility/printing_core": "^0.1.1",
         "@sudobility/screenwriter_client": "^0.1.33",
-        "@sudobility/screenwriter_lib": "^0.1.32",
+        "@sudobility/screenwriter_lib": "^0.1.33",
         "@sudobility/screenwriter_types": "^0.1.30",
         "@sudobility/seo_lib": "^0.0.53",
         "@sudobility/types": "^1.11.2",
@@ -515,7 +515,7 @@
 
     "@sudobility/screenwriter_client": ["@sudobility/screenwriter_client@0.1.33", "https://npm.pkg.github.com/download/@sudobility/screenwriter_client/0.1.33/5507f76866032be31bb00047ca0971f9b2ed690a", { "dependencies": { "@sudobility/screenwriter_types": "^0.1.30", "@sudobility/writing_core": "^0.1.11", "yjs": "~13.6.33" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0" } }, "sha512-M7lOJbVwpYJ0ACTdZKL/XrjpSKdUakg6i3IJoEpOhBG2iJV6fAo49uUS5c2Pg1lAZg4s99Xa8ODKEjzHZxfAEg=="],
 
-    "@sudobility/screenwriter_lib": ["@sudobility/screenwriter_lib@0.1.32", "https://npm.pkg.github.com/download/@sudobility/screenwriter_lib/0.1.32/705f0c84fa56f40aa3a5c129aaa797d7f1babc7b", { "dependencies": { "@sudobility/screenwriter_client": "^0.1.32", "@sudobility/screenwriter_types": "^0.1.30", "@sudobility/writing_core": "^0.1.11", "yjs": "~13.6.33" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0", "zustand": ">=5.0.0" } }, "sha512-lZ8vL1ptVfLdC3Oyc64V7mtzGu0Zk8cCmHY4bMWCtkvNEhHPUgVMUO9etFkT+QTw5Vkfy9XJJx35nFHyG/XjLA=="],
+    "@sudobility/screenwriter_lib": ["@sudobility/screenwriter_lib@0.1.33", "https://npm.pkg.github.com/download/@sudobility/screenwriter_lib/0.1.33/632634cdad70e8450c9056e7dca2a36160458ec8", { "dependencies": { "@sudobility/screenwriter_client": "^0.1.33", "@sudobility/screenwriter_types": "^0.1.30", "@sudobility/writing_core": "^0.1.11", "yjs": "~13.6.33" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0", "zustand": ">=5.0.0" } }, "sha512-3hD9bqLbqSEuWebu7djXn+nbg4mMvoXBe9fyKi/ZP0FPVPLie7OK942ty6EvcdOcRU5jLdQAcPcVRgNsop+rZA=="],
 
     "@sudobility/screenwriter_types": ["@sudobility/screenwriter_types@0.1.30", "https://npm.pkg.github.com/download/@sudobility/screenwriter_types/0.1.30/5dc5c7b4d72fe16ff307962a5c7c93059fc69e43", { "dependencies": { "@sudobility/types": "^1.11.2", "@sudobility/writing_core": "^0.1.11", "lib0": "0.2.117", "zod": "~4.6.5" } }, "sha512-PUfSstK2+r6d8KD7Zl+qJPpX0umuKzh0jAcob3VZjnxnKFBG4XzWdRxxPjthjUIdzlr6MUcoDRcDTpaB6x5YsA=="],
 
