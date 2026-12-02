@@ -11,7 +11,7 @@ import type { GeneratedScene, GenerateScriptResult, ScriptElement, ScriptElement
 
 // ---- Element roles <-> the API's element types ----
 
-const ROLE_TO_TYPE: Record<string, ScriptElementType> = {
+export const ROLE_TO_TYPE: Record<string, ScriptElementType> = {
   action: "action",
   character: "character",
   parenthetical: "parenthetical",

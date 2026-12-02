@@ -21,6 +21,7 @@ import { FixFormattingButton } from "../components/FixFormattingButton";
 import { TechniqueMenu } from "../components/TechniqueMenu";
 import { SceneOmitToggle } from "../components/SceneOmitToggle";
 import { GenerateStoryboardButton } from "../components/GenerateStoryboardButton";
+import { InsertShotButton } from "../components/InsertShotButton";
 import { PageSetupPanel } from "../components/PageSetupPanel";
 import { FindReplaceBar } from "../components/FindReplaceBar";
 import { createProviders } from "../util/search/providers";
@@ -30,6 +31,7 @@ import { ExportMenu } from "../components/ExportMenu";
 import { EditorSidebar } from "../components/EditorSidebar";
 import { useStoryboardThumbnails } from "../util/use-storyboard-thumbnails";
 import { StoryboardDetail } from "../components/StoryboardDetail";
+import { BeatBoardCanvas } from "../components/BeatBoardCanvas";
 import { EntityDetailView } from "../components/EntityDetailView";
 
 type View = "edit" | "pages" | "cards";
@@ -116,8 +118,12 @@ function Editor({ documentId }: { documentId: string }) {
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
   const [selectedStageId, setSelectedStageId] = useState<string | null>(null);
   const [selectedStoryboardSceneId, setSelectedStoryboardSceneId] = useState<string | null>(null);
+  // When true the main pane shows the beats board (the script is hidden), the beats counterpart of a Catalog
+  // selection; the sidebar's Beats rail turns this on and every other section/jump turns it off.
+  const [beatsActive, setBeatsActive] = useState(false);
   const selectEntity = (entityId: string | null, stageId: string | null = null) => {
     setSelectedStoryboardSceneId(null);
+    setBeatsActive(false);
     setSelectedEntityId(entityId);
     setSelectedStageId(entityId ? stageId : null);
   };
@@ -148,17 +154,26 @@ function Editor({ documentId }: { documentId: string }) {
     setSelectedStoryboardSceneId(null);
     setSelectedEntityId(null);
     setSelectedStageId(null);
+    setBeatsActive(false);
     setViewRaw("edit");
   }, []);
   const showEntity = useCallback((entityId: string, stageOrKey: string | null) => {
     setSelectedStoryboardSceneId(null);
+    setBeatsActive(false);
     setSelectedEntityId(entityId);
     setSelectedStageId(stageOrKey);
   }, []);
   const showStoryboard = useCallback((sceneId: string) => {
     setSelectedEntityId(null);
     setSelectedStageId(null);
+    setBeatsActive(false);
     setSelectedStoryboardSceneId(sceneId);
+  }, []);
+  const showBeats = useCallback(() => {
+    setSelectedEntityId(null);
+    setSelectedStageId(null);
+    setSelectedStoryboardSceneId(null);
+    setBeatsActive(true);
   }, []);
   // From the AI panel's "View storyboard" link: show the storyboard and close the AI drawer so it's in view.
   const viewStoryboard = useCallback((sceneId: string) => {
@@ -294,7 +309,7 @@ function Editor({ documentId }: { documentId: string }) {
   // Off the script (a Catalog entity or a storyboard is in the detail), only AI is reachable — the other
   // panels are document/script-level and their openers live in the script toolbar. Close any of those if it
   // was open on the script when the writer moves off it, so the drawer never lingers with no way to close it.
-  const offScript = selectedEntityId !== null || selectedStoryboardSceneId !== null;
+  const offScript = selectedEntityId !== null || selectedStoryboardSceneId !== null || beatsActive;
   useEffect(() => {
     if (offScript && panel !== null && panel !== "ai") setPanel(null);
   }, [offScript, panel]);
@@ -384,6 +399,7 @@ function Editor({ documentId }: { documentId: string }) {
                 onSelectEntity={selectEntity}
                 onJumpToScene={jumpTo}
                 onShowScript={showScript}
+                onShowBeats={showBeats}
                 selectedStoryboardSceneId={selectedStoryboardSceneId}
                 onSelectStoryboard={sceneId => { setSelectedEntityId(null); setSelectedStageId(null); setSelectedStoryboardSceneId(sceneId); }}
               />
@@ -392,7 +408,9 @@ function Editor({ documentId }: { documentId: string }) {
             // component's own default) would newly constrain it on wide screens.
             detailMaxWidth={0}
             detailContent={
-              selectedStoryboardSceneId && projectId ? (
+              beatsActive ? (
+                renderOffScript(<BeatBoardCanvas host={host} />)
+              ) : selectedStoryboardSceneId && projectId ? (
                 renderOffScript(<StoryboardDetail host={host} documentId={documentId} projectId={projectId} sceneId={selectedStoryboardSceneId} onDeleted={() => setSelectedStoryboardSceneId(null)} onJumpTo={jumpTo} />)
               ) : selectedEntityId ? (
                 renderOffScript(
@@ -430,6 +448,7 @@ function Editor({ documentId }: { documentId: string }) {
                     {view === "edit" && <StylePicker host={host} />}
                     {view === "edit" && <DualDialogueToggle host={host} />}
                     {view === "edit" && <SceneOmitToggle host={host} />}
+                    {view === "edit" && <InsertShotButton host={host} />}
                     {view === "edit" && <GenerateStoryboardButton host={host} documentId={documentId} onGenerated={id => setSelectedStoryboardSceneId(id)} />}
                     {view === "edit" && <FixFormattingButton host={host} iconOnly />}
                     {view === "edit" && <TechniqueMenu host={host} onInserted={jumpTo} />}

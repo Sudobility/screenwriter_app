@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ComponentType, type DragEvent, type ReactNode } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tooltip } from "@sudobility/components";
 import { MasterListItem } from "@sudobility/components";
-import { ENTITY_KINDS, type EntityKind, type EntityView } from "@sudobility/writing_core";
+import { ENTITY_KINDS, type EntityKind, type EntityView, type SceneView } from "@sudobility/writing_core";
 import { defaultSpellingPolicy, Navigator, type ScriptEditorHost } from "@sudobility/writing_ui";
 import {
-  BoltIcon, BookOpenIcon, CalendarDaysIcon, CameraIcon, CogIcon, CubeIcon,
+  BoltIcon, BookOpenIcon, CalendarDaysIcon, CameraIcon, ChevronDownIcon, ChevronUpIcon, CogIcon, CubeIcon,
   FilmIcon, FireIcon, HomeIcon, ListBulletIcon, MapPinIcon, MusicalNoteIcon, PaintBrushIcon,
   PencilSquareIcon, PlusIcon, RectangleGroupIcon, ShieldCheckIcon, SparklesIcon, SpeakerWaveIcon,
-  Squares2X2Icon, SwatchIcon, TagIcon, TruckIcon, UserPlusIcon, UsersIcon, WrenchIcon,
+  Squares2X2Icon, SwatchIcon, TagIcon, TrashIcon, TruckIcon, UserPlusIcon, UsersIcon, WrenchIcon,
 } from "@heroicons/react/24/outline";
 import { useModelTick } from "../util/use-model-tick";
 import { kindLabel } from "../util/entity-kind-labels";
@@ -16,9 +16,14 @@ import { getStages, stageLabel } from "../util/character-skeleton";
 import { addSubplot, ensureStoryEntity, findStoryEntity, getSubplots, isStoryEntity } from "../util/story-info";
 import { addNote, isNote, listNotes } from "../util/notes";
 import { clearLegacyStoryboards, storyboardList } from "../util/storyboards";
+import {
+  beatsList, createBeat, deleteBeat, moveSceneInScript, reorderBeat, scenesByBeat, seedBeatTemplate,
+  setSceneBeat, updateBeat,
+} from "../util/beats";
+import { BEAT_TEMPLATES } from "../util/beat-templates";
 
 type IconCmp = ComponentType<{ className?: string }>;
-type SpecialSection = "scenes" | "storyboards" | "story" | "notes" | "more";
+type SpecialSection = "beats" | "scenes" | "storyboards" | "story" | "notes" | "more";
 /** The top-level nav is one of these, selected in the icon rail; the list beside it shows that section's items. */
 type Section = SpecialSection | EntityKind;
 
@@ -66,6 +71,7 @@ export function EditorSidebar({
   onSelectEntity,
   onJumpToScene,
   onShowScript,
+  onShowBeats,
   onSelectStoryboard,
   selectedStoryboardSceneId,
 }: {
@@ -75,6 +81,7 @@ export function EditorSidebar({
   onSelectEntity(entityId: string, stageId?: string | null): void;
   onJumpToScene(elementId: string): void;
   onShowScript(): void;
+  onShowBeats(): void;
   onSelectStoryboard(sceneId: string): void;
   selectedStoryboardSceneId: string | null;
 }) {
@@ -88,6 +95,11 @@ export function EditorSidebar({
   const [pickingOtherKind, setPickingOtherKind] = useState(false);
   const [otherKind, setOtherKind] = useState<EntityKind | "">("");
   const [otherName, setOtherName] = useState("");
+  const [renamingBeat, setRenamingBeat] = useState<{ id: string; name: string } | null>(null);
+  const [dragBeatId, setDragBeatId] = useState<string | null>(null);
+  const [beatDrop, setBeatDrop] = useState<{ id: string; at: "before" | "after" } | null>(null);
+  const [dragSceneId, setDragSceneId] = useState<string | null>(null);
+  const [sceneDrop, setSceneDrop] = useState<{ id: string; at: "before" | "after" } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Refresh character/location from the script once per mount, so a document that has never been
@@ -103,7 +115,16 @@ export function EditorSidebar({
   // The built-in "Story" record and Notes render in their own sections, never as normal (misc) Catalog rows.
   const all = host.model.entities().filter(e => !isStoryEntity(e) && !isNote(e));
   const notes = listNotes(host);
-  const storyboards = storyboardList(host);
+  // Per-scene storyboard summary (storyboards hang off shots; the sidebar/detail wiring stays scene-keyed).
+  const storyboards = (() => {
+    const byScene = new Map<string, { sceneId: string; heading: string; shots: number }>();
+    for (const item of storyboardList(host)) {
+      const cur = byScene.get(item.sceneId) ?? { sceneId: item.sceneId, heading: item.sceneHeading, shots: 0 };
+      cur.shots += 1;
+      byScene.set(item.sceneId, cur);
+    }
+    return [...byScene.values()];
+  })();
   const sceneCount = host.model.scenes().length;
   const storyEntity = findStoryEntity(host);
   const subplots = storyEntity ? getSubplots(storyEntity) : [];
@@ -190,6 +211,10 @@ export function EditorSidebar({
     // reflects the section the writer just switched to.
     if (key === "scenes") {
       onShowScript();
+    } else if (key === "beats") {
+      // The beats list is the sidebar master; the main pane shows the beats board (script hidden), like a
+      // Catalog entity shows its detail. Clicking a scene under a beat jumps to the script (handled below).
+      onShowBeats();
     } else if (key === "storyboards") {
       // Open the first existing storyboard (if any); otherwise the section shows its "none yet" empty state.
       const first = storyboards[0];
@@ -206,6 +231,7 @@ export function EditorSidebar({
   };
 
   const railItems: { key: Section; label: string; Icon: IconCmp; count?: number }[] = [
+    { key: "beats", label: "Beats", Icon: RectangleGroupIcon },
     { key: "scenes", label: "Scenes", Icon: FilmIcon, count: sceneCount },
     { key: "storyboards", label: "Storyboards", Icon: Squares2X2Icon },
     { key: "story", label: "Story", Icon: BookOpenIcon },
@@ -364,6 +390,267 @@ export function EditorSidebar({
       </nav>
 
       <div data-testid="sidebar-list" className="flex-1 min-w-0 min-h-0 overflow-y-auto">
+        {active === "beats" && (() => {
+          const beats = beatsList(host);
+          const { byBeat, unassigned } = scenesByBeat(host);
+          const commitRename = () => {
+            if (renamingBeat) updateBeat(host, renamingBeat.id, { title: renamingBeat.name.trim() });
+            setRenamingBeat(null);
+          };
+          // Which half of a row the cursor is over — drop before it or after it.
+          const dropAt = (e: DragEvent): "before" | "after" => {
+            const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+            return e.clientY < r.top + r.height / 2 ? "before" : "after";
+          };
+          // Dragging a scene PHYSICALLY moves it in the script (core `scene.move`); dropping it among a
+          // different beat's scenes also reassigns it to that beat (the drop target's `owner`).
+          const onSceneDragStart = (id: string, e: DragEvent) => {
+            e.stopPropagation();
+            setDragSceneId(id);
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", id);
+          };
+          const onSceneDragOver = (id: string, e: DragEvent) => {
+            if (!dragSceneId || dragSceneId === id) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            const at = dropAt(e);
+            setSceneDrop(d => (d && d.id === id && d.at === at ? d : { id, at }));
+          };
+          const clearSceneDrag = () => { setDragSceneId(null); setSceneDrop(null); };
+          const onSceneDrop = (targetId: string, owner: string | null, e: DragEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const moving = dragSceneId;
+            const at = dropAt(e);
+            clearSceneDrag();
+            if (!moving || moving === targetId) return;
+            moveSceneInScript(host, moving, at === "before" ? { before: targetId } : { after: targetId });
+            setSceneBeat(host, moving, owner); // joins the drop target's beat (or Unassigned)
+          };
+          // One scene row (used by both the beat groups and the Unassigned group): jump on click, drag to
+          // reorder/move in the script, reassign via the Select. `current` is the scene's beat id, or null
+          // when it's unassigned.
+          const sceneRow = (s: SceneView, current: string | null) => (
+            <div
+              key={s.id}
+              data-testid="beat-scene-row"
+              className={`flex items-center gap-2 pl-10 pr-3 py-1 hover:bg-neutral-100 cursor-grab active:cursor-grabbing ${
+                dragSceneId === String(s.id) ? "opacity-40" : ""
+              } ${
+                sceneDrop && sceneDrop.id === String(s.id) && dragSceneId !== String(s.id)
+                  ? sceneDrop.at === "before"
+                    ? "border-t-2 border-t-neutral-800"
+                    : "border-b-2 border-b-neutral-800"
+                  : ""
+              }`}
+              draggable
+              onDragStart={e => onSceneDragStart(String(s.id), e)}
+              onDragOver={e => onSceneDragOver(String(s.id), e)}
+              onDrop={e => onSceneDrop(String(s.id), current, e)}
+              onDragEnd={clearSceneDrag}
+            >
+              <button
+                type="button"
+                className="flex-1 min-w-0 text-left truncate"
+                onClick={() => { onJumpToScene(String(s.id)); setActive("scenes"); }}
+              >
+                <span className="text-neutral-400 mr-1.5">{s.number ?? (s.index >= 0 ? s.index + 1 : "")}</span>
+                {s.headingText || "(untitled scene)"}
+              </button>
+              <Select value={current ?? "__none__"} onValueChange={v => setSceneBeat(host, String(s.id), v === "__none__" ? null : v)}>
+                <SelectTrigger aria-label="Assign scene to beat" data-testid="beat-move" className="w-24 h-6 px-1.5 shrink-0 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {beats.map(o => (
+                    <SelectItem key={o.id} value={o.id}>{o.title || "Untitled beat"}</SelectItem>
+                  ))}
+                  <SelectItem value="__none__">Unassigned</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          );
+          // Drag a beat row onto another to reorder (writing_core `beat.reorder`).
+          const onBeatDragStart = (id: string, e: DragEvent) => {
+            setDragBeatId(id);
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", id);
+          };
+          const onBeatDragOver = (id: string, e: DragEvent) => {
+            if (!dragBeatId) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            const at = dropAt(e);
+            setBeatDrop(d => (d && d.id === id && d.at === at ? d : { id, at }));
+          };
+          const clearBeatDrag = () => { setDragBeatId(null); setBeatDrop(null); };
+          const onBeatDrop = (id: string, e: DragEvent) => {
+            e.preventDefault();
+            const moving = dragBeatId;
+            const at = dropAt(e);
+            clearBeatDrag();
+            if (moving && moving !== id) reorderBeat(host, moving, at === "before" ? { before: id } : { after: id });
+          };
+          return (
+            <section data-testid="beats-section">
+              {sectionHeader(
+                "Beats",
+                <>
+                  <span className="text-xs text-neutral-400">{beats.length}</span>
+                  <button
+                    type="button"
+                    className="text-neutral-400 hover:text-neutral-700 px-1 text-base leading-none"
+                    title="Add beat"
+                    data-testid="beats-add-rail"
+                    onClick={() => {
+                      const before = new Set(beatsList(host).map(b => b.id));
+                      createBeat(host, { title: "New beat" });
+                      const added = beatsList(host).find(b => !before.has(b.id));
+                      if (added) {
+                        ensureExpanded(`beat:${added.id}`);
+                        setRenamingBeat({ id: added.id, name: added.title });
+                      }
+                    }}
+                  >
+                    +
+                  </button>
+                </>
+              )}
+              {beats.length === 0 && (
+                <div className="px-4 py-3 text-xs text-neutral-500 space-y-2">
+                  <p>No beats yet.</p>
+                  <Select onValueChange={id => { if (id) seedBeatTemplate(host, id); }}>
+                    <SelectTrigger aria-label="Start from a template" data-testid="beats-template" className="w-full h-8 bg-white">
+                      <SelectValue placeholder="Start from a template…" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BEAT_TEMPLATES.map(t => (
+                        <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-neutral-400">Templates come pre-linked in order. Or add a beat with +, then draw dependencies on the board.</p>
+                </div>
+              )}
+              {beats.map((beat, i) => {
+                const open = expanded.has(`beat:${beat.id}`);
+                const renaming = renamingBeat?.id === beat.id;
+                const beatScenes = byBeat.get(beat.id) ?? [];
+                return (
+                  <div key={beat.id} data-testid="beat-group" data-beat={beat.id}>
+                    <div
+                      className={`flex items-center gap-1 pl-3 pr-2 py-1.5 hover:bg-neutral-100 ${!renaming ? "cursor-grab active:cursor-grabbing" : ""} ${
+                        dragBeatId === beat.id ? "opacity-40" : ""
+                      } ${
+                        beatDrop && beatDrop.id === beat.id && dragBeatId !== beat.id
+                          ? beatDrop.at === "before"
+                            ? "border-t-2 border-t-neutral-800"
+                            : "border-b-2 border-b-neutral-800"
+                          : ""
+                      }`}
+                      draggable={!renaming}
+                      onDragStart={e => onBeatDragStart(beat.id, e)}
+                      onDragOver={e => onBeatDragOver(beat.id, e)}
+                      onDrop={e => onBeatDrop(beat.id, e)}
+                      onDragEnd={clearBeatDrag}
+                    >
+                      <button
+                        type="button"
+                        className="text-neutral-400 w-3 shrink-0"
+                        aria-label={open ? "Collapse beat" : "Expand beat"}
+                        onClick={() => toggle(`beat:${beat.id}`)}
+                      >
+                        {open ? "▾" : "▸"}
+                      </button>
+                      {renaming ? (
+                        <input
+                          autoFocus
+                          aria-label="Beat name"
+                          data-testid="beat-name-input"
+                          className="flex-1 min-w-0 border border-neutral-300 rounded px-1.5 py-0.5 text-sm bg-white text-neutral-900"
+                          value={renamingBeat!.name}
+                          onChange={e => setRenamingBeat({ id: beat.id, name: e.target.value })}
+                          onBlur={commitRename}
+                          onKeyDown={e => { if (e.key === "Enter") commitRename(); else if (e.key === "Escape") setRenamingBeat(null); }}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          className="flex-1 min-w-0 truncate text-left"
+                          title="Rename beat"
+                          data-testid="beat-name"
+                          onClick={() => setRenamingBeat({ id: beat.id, name: beat.title })}
+                        >
+                          <span className="text-neutral-400 mr-1.5">{i + 1}</span>
+                          {beat.title || "Untitled beat"}
+                        </button>
+                      )}
+                      <span className="text-xs text-neutral-400 w-5 text-right shrink-0">{beatScenes.length}</span>
+                      <button
+                        type="button"
+                        className="text-neutral-300 hover:text-neutral-700 shrink-0 disabled:opacity-30"
+                        title="Move up"
+                        disabled={i === 0}
+                        onClick={() => reorderBeat(host, beat.id, { before: beats[i - 1]!.id })}
+                      >
+                        <ChevronUpIcon className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        className="text-neutral-300 hover:text-neutral-700 shrink-0 disabled:opacity-30"
+                        title="Move down"
+                        disabled={i === beats.length - 1}
+                        onClick={() => reorderBeat(host, beat.id, { after: beats[i + 1]!.id })}
+                      >
+                        <ChevronDownIcon className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        className="text-neutral-300 hover:text-red-600 shrink-0"
+                        title="Remove beat (its scenes stay in the script, just unassigned)"
+                        data-testid="beat-remove"
+                        onClick={() => { deleteBeat(host, beat.id); if (renamingBeat?.id === beat.id) setRenamingBeat(null); }}
+                      >
+                        <TrashIcon className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    {open &&
+                      (beatScenes.length === 0 ? (
+                        <p className="pl-10 pr-3 py-1 text-xs text-neutral-400">No scenes</p>
+                      ) : (
+                        beatScenes.map(s => sceneRow(s, beat.id))
+                      ))}
+                  </div>
+                );
+              })}
+              {unassigned.length > 0 && (() => {
+                const open = expanded.has("beat:__unassigned__");
+                return (
+                  <div data-testid="beat-unassigned" data-beat="__unassigned__">
+                    <div
+                      className="flex items-center gap-1 pl-3 pr-3 py-1.5 cursor-pointer hover:bg-neutral-100"
+                      onClick={() => toggle("beat:__unassigned__")}
+                    >
+                      <button
+                        type="button"
+                        className="text-neutral-400 w-3 shrink-0"
+                        aria-label={open ? "Collapse unassigned" : "Expand unassigned"}
+                        onClick={e => { e.stopPropagation(); toggle("beat:__unassigned__"); }}
+                      >
+                        {open ? "▾" : "▸"}
+                      </button>
+                      <span className="flex-1 min-w-0 truncate italic text-neutral-500">Unassigned</span>
+                      <span className="text-xs text-neutral-400">{unassigned.length}</span>
+                    </div>
+                    {open && unassigned.map(s => sceneRow(s, null))}
+                  </div>
+                );
+              })()}
+            </section>
+          );
+        })()}
+
         {active === "scenes" && (
           <section data-testid="scenes-section">
             {sectionHeader(
@@ -384,10 +671,11 @@ export function EditorSidebar({
                 No storyboards yet. Generate one from a scene with the AI “Generate storyboard” action or the script toolbar.
               </p>
             ) : (
-              storyboards.map(({ sceneId, storyboard }) => (
+              storyboards.map(({ sceneId, heading, shots }) => (
                 <MasterListItem
                   key={sceneId}
-                  label={storyboard.shortTitle}
+                  label={heading || "(untitled scene)"}
+                  description={`${shots} shot${shots === 1 ? "" : "s"} boarded`}
                   isSelected={selectedStoryboardSceneId === sceneId}
                   onClick={() => onSelectStoryboard(sceneId)}
                   className="pl-4"
@@ -498,7 +786,7 @@ export function EditorSidebar({
           </div>
         )}
 
-        {active !== "scenes" && active !== "storyboards" && active !== "story" && active !== "notes" && active !== "more" && kindList(active)}
+        {active !== "beats" && active !== "scenes" && active !== "storyboards" && active !== "story" && active !== "notes" && active !== "more" && kindList(active)}
 
         {active === "more" && (
           <div data-testid="catalog-other-group">

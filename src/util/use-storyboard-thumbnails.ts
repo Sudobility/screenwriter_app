@@ -1,13 +1,13 @@
 import { useEffect, useReducer, useState } from "react";
 import { useScreenwriter } from "@sudobility/screenwriter_lib";
 import type { ScriptEditorHost } from "@sudobility/writing_ui";
-import { getSceneStoryboards } from "./storyboards";
+import { storyboardList } from "./storyboards";
 
 /**
- * Blob-URL thumbnails (the first drawn frame) for every scene that has a storyboard, keyed by sceneId — which is the
- * scene heading's element id, so the script editor's `SceneThumbnailGutter` can anchor a marker to the heading. The
- * URLs are created from object storage and revoked when they change or the component unmounts. Recomputes when the
- * document model changes (a storyboard added, replaced or deleted).
+ * Blob-URL thumbnails for every scene that has at least one shot with a storyboard, keyed by sceneId — the scene
+ * heading's element id, so the script editor's `SceneThumbnailGutter` can anchor a marker to the heading. The thumbnail
+ * is the first drawn frame of the scene's first shot that has one; the frame's PNG is fetched with that shot's id as
+ * the image subject. URLs are revoked when they change or the component unmounts; recomputes on model changes.
  */
 export function useStoryboardThumbnails(
   host: ScriptEditorHost | null,
@@ -20,14 +20,19 @@ export function useStoryboardThumbnails(
     return host.subscribe(() => bump());
   }, [host]);
 
-  // scene heading id → first frame's image id, recomputed each render (so a model change refreshes it). Stringified
-  // into a stable key so the fetch effect only re-runs when the actual (scene, frame) set changes.
-  const pairs = host
-    ? Object.entries(getSceneStoryboards(host))
-        .map(([sceneId, sb]) => [sceneId, sb.images[0]?.id] as const)
-        .filter((p): p is readonly [string, string] => !!p[1])
-    : [];
-  const key = pairs.map(([s, i]) => `${s}:${i}`).join(",");
+  // scene heading id → { shotId, imageId } of the first frame of the scene's first storyboarded shot, recomputed each
+  // render (so a model change refreshes it). Stringified into a stable key so the fetch effect only re-runs on change.
+  const pairs: (readonly [string, { shotId: string; imageId: string }])[] = [];
+  if (host) {
+    const seen = new Set<string>();
+    for (const item of storyboardList(host)) {
+      const first = item.storyboard.images[0]?.id;
+      if (!first || seen.has(item.sceneId)) continue;
+      seen.add(item.sceneId);
+      pairs.push([item.sceneId, { shotId: item.shotId, imageId: first }]);
+    }
+  }
+  const key = pairs.map(([s, { shotId, imageId }]) => `${s}:${shotId}:${imageId}`).join(",");
 
   const [urls, setUrls] = useState<ReadonlyMap<string, { src: string }>>(new Map());
   useEffect(() => {
@@ -39,8 +44,8 @@ export function useStoryboardThumbnails(
     const made: string[] = [];
     void (async () => {
       const entries = await Promise.all(
-        pairs.map(async ([sceneId, imageId]) => {
-          const flow = sw.createProductionImages(documentId, "storyboard", sceneId);
+        pairs.map(async ([sceneId, { shotId, imageId }]) => {
+          const flow = sw.createProductionImages(documentId, "storyboard", shotId);
           const bytes = await flow.image(imageId).catch(() => null);
           if (!bytes) return null;
           const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "image/png" }));

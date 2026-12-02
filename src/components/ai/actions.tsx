@@ -15,6 +15,8 @@ import { ToneSection } from "../ToneSection";
 import { AlternatesSection } from "../AlternatesSection";
 import { PolishSceneSection } from "../PolishSceneSection";
 import { StoryboardSection } from "../StoryboardSection";
+import { InsertShotsSection } from "../InsertShotsSection";
+import { AssignBeatSection } from "../AssignBeatSection";
 import { primary, Progress, ReportView, SuggestionReview, type AiWizardCtx } from "./shared";
 
 export type AiGroup = "generate" | "review" | "polish" | "analyze" | "assistant";
@@ -236,12 +238,28 @@ export const AI_ACTIONS: AiAction[] = [
     Options: ({ ctx }) => <GenerateScriptSection host={ctx.host} onInserted={ctx.onJumpTo} />,
   },
   {
+    id: "insert-shots",
+    group: "generate",
+    title: "Break scene into shots",
+    blurb: "Insert shooting-script SHOT headings for the camera setups.",
+    keywords: ["shots", "shooting script", "camera", "coverage", "setups", "breakdown"],
+    Options: ({ ctx }) => <InsertShotsSection host={ctx.host} scene={ctx.scene} onJumpTo={ctx.onJumpTo} />,
+  },
+  {
     id: "storyboard",
     group: "generate",
     title: "Generate storyboard",
-    blurb: "Turn the current scene into line-art storyboard frames.",
+    blurb: "Draw line-art storyboard frames for the current scene's shots.",
     keywords: ["storyboard", "frames", "shots", "line art", "images", "visual", "scene"],
     Options: ({ ctx }) => <StoryboardSection host={ctx.host} documentId={ctx.documentId} scene={ctx.scene} onView={ctx.onViewStoryboard} />,
+  },
+  {
+    id: "assign-beat",
+    group: "analyze",
+    title: "Assign scenes to beats",
+    blurb: "Let the AI assign each scene to the story beat it serves.",
+    keywords: ["beat", "beats", "structure", "beat sheet", "assign", "outline"],
+    Options: ({ ctx }) => <AssignBeatSection host={ctx.host} scene={ctx.scene} />,
   },
   {
     id: "smart-paste",

@@ -1,9 +1,10 @@
 import type { ScriptEditorHost } from "@sudobility/writing_ui";
 import type { Screenwriter } from "@sudobility/screenwriter_lib";
-import type { ProductionImageRecord, ScriptElement, SceneStoryboard, StoryboardFromSceneResult } from "@sudobility/screenwriter_types";
+import type { ProductionImageRecord, ScriptElement, ShotStoryboard, StoryboardFromShotResult } from "@sudobility/screenwriter_types";
 import { ensureStoryEntity, findStoryEntity } from "./story-info";
+import { shotsForScene } from "./shots";
 
-/** The scene the storyboard was generated from, needed to give image generation the full scene as context. */
+/** The scene a shot belongs to, passed to image generation as context so a frame stays consistent with the script. */
 export interface StoryboardScene {
   heading?: string;
   elements: ScriptElement[];
@@ -17,113 +18,126 @@ const ELEMENT_LABEL: Record<ScriptElement["type"], string> = {
   transition: "TRANSITION",
 };
 
-/** The scene as numbered `N| TYPE: text` lines — the same numbering the shot's `lines` refer to (see the API prompt). */
+/** The scene as numbered `N| TYPE: text` lines, context for the image so the frame matches the script. */
 function numberScene(scene: StoryboardScene): string {
   return scene.elements.map((e, i) => `${i + 1}| ${ELEMENT_LABEL[e.type]}: ${e.text.replace(/\s+/g, " ").trim()}`).join("\n");
 }
 
 /**
- * Per-scene AI storyboards live on the hidden "Story" entity's `fields.sceneStoryboards`, keyed by scene id. Each is a
- * short title, a detailed description and 1..N line-art frames (the PNG bytes live in object storage; the records here
- * are only metadata). Storyboards are line art, independent of the project image style.
+ * Per-SHOT AI storyboards live on the hidden "Story" entity's `fields.shotStoryboards`, keyed by shot id
+ * (`ShotJSON.id`). Each holds a caption, optional instructions and 1..N line-art frames (the PNG bytes live in object
+ * storage; the records here are only metadata). Storyboards are line art, independent of the project image style.
+ * This replaces the old scene-keyed `fields.sceneStoryboards` (and the older `fields.storyboards`), both dropped on open.
  */
-const FIELD = "sceneStoryboards";
-const LEGACY_FIELD = "storyboards"; // the old, project-style-bound per-scene image lists — obsolete.
+const FIELD = "shotStoryboards";
+const LEGACY_FIELDS = ["storyboards", "sceneStoryboards"] as const;
 
-export function getSceneStoryboards(host: ScriptEditorHost): Record<string, SceneStoryboard> {
+export function getShotStoryboards(host: ScriptEditorHost): Record<string, ShotStoryboard> {
   const raw = findStoryEntity(host)?.fields?.[FIELD];
-  return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, SceneStoryboard>) : {};
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, ShotStoryboard>) : {};
 }
 
-export function getSceneStoryboard(host: ScriptEditorHost, sceneId: string): SceneStoryboard | null {
-  return getSceneStoryboards(host)[sceneId] ?? null;
+export function getShotStoryboard(host: ScriptEditorHost, shotId: string): ShotStoryboard | null {
+  return getShotStoryboards(host)[shotId] ?? null;
 }
 
-function writeStoryboards(host: ScriptEditorHost, next: Record<string, SceneStoryboard>): void {
+function writeStoryboards(host: ScriptEditorHost, next: Record<string, ShotStoryboard>): void {
   ensureStoryEntity(host);
   const entity = findStoryEntity(host);
   if (!entity) return;
   host.execute([{ id: "entity.update", params: { entityId: entity.id, patch: { fields: { [FIELD]: next } } } }], { kind: "local-command" });
 }
 
-export function setSceneStoryboard(host: ScriptEditorHost, sceneId: string, storyboard: SceneStoryboard): void {
-  writeStoryboards(host, { ...getSceneStoryboards(host), [sceneId]: storyboard });
+export function setShotStoryboard(host: ScriptEditorHost, shotId: string, storyboard: ShotStoryboard): void {
+  writeStoryboards(host, { ...getShotStoryboards(host), [shotId]: storyboard });
 }
 
-export function deleteSceneStoryboard(host: ScriptEditorHost, sceneId: string): void {
-  const next = { ...getSceneStoryboards(host) };
-  delete next[sceneId];
+export function deleteShotStoryboard(host: ScriptEditorHost, shotId: string): void {
+  const next = { ...getShotStoryboards(host) };
+  delete next[shotId];
   writeStoryboards(host, next);
 }
 
-/** Drop the obsolete project-style-bound `fields.storyboards` map when a document opens (one-off per doc). */
+/** Drop the obsolete scene-level / project-style storyboard maps when a document opens (one-off per doc). */
 export function clearLegacyStoryboards(host: ScriptEditorHost): void {
   const entity = findStoryEntity(host);
-  if (entity && entity.fields?.[LEGACY_FIELD] !== undefined) {
-    host.execute([{ id: "entity.update", params: { entityId: entity.id, patch: { fields: { [LEGACY_FIELD]: null } } } }], { kind: "local-command" });
+  if (!entity) return;
+  const stale = LEGACY_FIELDS.filter(f => entity.fields?.[f] !== undefined);
+  if (stale.length === 0) return;
+  const patch = Object.fromEntries(stale.map(f => [f, null]));
+  host.execute([{ id: "entity.update", params: { entityId: entity.id, patch: { fields: patch } } }], { kind: "local-command" });
+}
+
+/** A shot that has a storyboard, with where it sits in the script (scene, shot number, label). */
+export interface StoryboardListItem {
+  shotId: string;
+  sceneId: string;
+  sceneHeading: string;
+  shotNumber: number;
+  label: string;
+  storyboard: ShotStoryboard;
+}
+
+/** Every shot that has a storyboard, in script order (by scene, then shot within the scene). */
+export function storyboardList(host: ScriptEditorHost): StoryboardListItem[] {
+  const map = getShotStoryboards(host);
+  const out: StoryboardListItem[] = [];
+  for (const scene of host.model.scenes()) {
+    for (const shot of shotsForScene(host, String(scene.id))) {
+      const storyboard = map[shot.id];
+      if (storyboard) out.push({ shotId: shot.id, sceneId: String(scene.id), sceneHeading: scene.headingText, shotNumber: shot.number, label: shot.label, storyboard });
+    }
   }
+  return out;
 }
 
-/** The ordered list of scenes that currently have a storyboard, newest-written preserved by map order. */
-export function storyboardList(host: ScriptEditorHost): { sceneId: string; storyboard: SceneStoryboard }[] {
-  const map = getSceneStoryboards(host);
-  // Show them in script order where possible, so the list tracks the Navigator.
-  const order = new Map(host.model.scenes().map((s, i) => [String(s.id), i]));
-  return Object.entries(map)
-    .map(([sceneId, storyboard]) => ({ sceneId, storyboard }))
-    .sort((a, b) => (order.get(a.sceneId) ?? 1e9) - (order.get(b.sceneId) ?? 1e9));
-}
-
-/** The whole numbered scene (so a frame stays consistent with the script), with an optional "this frame depicts…" note. */
-function frameContext(scene: StoryboardScene, lines?: number[]): string {
+/** The numbered scene as context, plus the shot and the specific frame this image depicts. */
+function frameContext(scene: StoryboardScene, shotLabel: string, frameDescription: string): string {
   const base = `${scene.heading ? `${scene.heading}\n\n` : ""}${numberScene(scene)}`;
-  const refs = lines && lines.length ? `\n\nThis frame depicts line(s): ${lines.join(", ")}.` : "";
-  return `${base}${refs}`;
+  return `${base}\n\nThis frame is part of SHOT "${shotLabel}". The frame depicts: ${frameDescription}`;
 }
 
-/** The storyboard's title/description/instructions, set when the first frame of a scene's storyboard is created. */
+/** The storyboard's caption/instructions, set when the first frame of a shot's storyboard is created. */
 export interface StoryboardMeta {
-  shortTitle: string;
-  detailedDescription: string;
+  caption: string;
   instructions?: string;
 }
 
 /**
- * Draw ONE line-art frame for a shot and APPEND it to the scene's storyboard (creating the storyboard from `meta`
- * the first time, keeping an existing storyboard's title/description on later frames). The frame is drawn with the
- * whole numbered scene as context so it stays consistent with the script; `lines` point the model at the moment.
- * Throws if the image could not be generated (the caller decides how to surface it); nothing is stored on failure.
+ * Draw ONE line-art frame for a shot and APPEND it to the shot's storyboard (creating it from `meta` the first time,
+ * keeping an existing storyboard's caption on later frames). The frame is drawn with the whole numbered scene as
+ * context so it stays consistent with the script. Throws if the image could not be generated; nothing is stored on
+ * failure. The image subject id is the shot id, so storage is keyed per shot.
  */
 export async function generateStoryboardFrame(
   sw: Screenwriter,
   host: ScriptEditorHost,
   documentId: string,
-  sceneId: string,
-  opts: { meta: StoryboardMeta; description: string; lines?: number[]; scene: StoryboardScene; referenceImage?: string },
+  shotId: string,
+  opts: { meta: StoryboardMeta; description: string; scene: StoryboardScene; shotLabel: string; referenceImage?: string },
 ): Promise<ProductionImageRecord> {
-  const flow = sw.createProductionImages(documentId, "storyboard", sceneId);
+  const flow = sw.createProductionImages(documentId, "storyboard", shotId);
   const made = await flow.generate({
     description: opts.description,
-    context: frameContext(opts.scene, opts.lines),
+    context: frameContext(opts.scene, opts.shotLabel, opts.description),
     ...(opts.referenceImage ? { referenceImage: opts.referenceImage } : {}),
   });
   const record: ProductionImageRecord = { id: made.id, description: opts.description, styleId: made.styleId };
-  const existing = getSceneStoryboard(host, sceneId);
-  const storyboard: SceneStoryboard = existing
+  const existing = getShotStoryboard(host, shotId);
+  const storyboard: ShotStoryboard = existing
     ? { ...existing, images: [...existing.images, record] }
     : {
-        shortTitle: opts.meta.shortTitle,
-        detailedDescription: opts.meta.detailedDescription,
+        caption: opts.meta.caption,
         ...(opts.meta.instructions?.trim() ? { instructions: opts.meta.instructions.trim() } : {}),
         images: [record],
       };
-  setSceneStoryboard(host, sceneId, storyboard);
+  setShotStoryboard(host, shotId, storyboard);
   return record;
 }
 
 /** Read a storyboard frame's PNG from storage as a `data:image/png;base64,…` URL, for use as a reference image. */
-export async function storyboardFrameDataUrl(sw: Screenwriter, documentId: string, sceneId: string, imageId: string): Promise<string | null> {
-  const bytes = await sw.createProductionImages(documentId, "storyboard", sceneId).image(imageId).catch(() => null);
+export async function storyboardFrameDataUrl(sw: Screenwriter, documentId: string, shotId: string, imageId: string): Promise<string | null> {
+  const bytes = await sw.createProductionImages(documentId, "storyboard", shotId).image(imageId).catch(() => null);
   if (!bytes) return null;
   const arr = new Uint8Array(bytes);
   let binary = "";
@@ -131,54 +145,60 @@ export async function storyboardFrameDataUrl(sw: Screenwriter, documentId: strin
   return `data:image/png;base64,${btoa(binary)}`;
 }
 
-/** Delete one frame's PNG and drop its record; if it was the last frame, remove the scene's storyboard entirely. */
-export async function deleteStoryboardImage(sw: Screenwriter, host: ScriptEditorHost, documentId: string, sceneId: string, imageId: string): Promise<void> {
-  await sw.createProductionImages(documentId, "storyboard", sceneId).delete(imageId).catch(() => undefined);
-  const existing = getSceneStoryboard(host, sceneId);
+/** Delete one frame's PNG and drop its record; if it was the last frame, remove the shot's storyboard entirely. */
+export async function deleteStoryboardImage(sw: Screenwriter, host: ScriptEditorHost, documentId: string, shotId: string, imageId: string): Promise<void> {
+  await sw.createProductionImages(documentId, "storyboard", shotId).delete(imageId).catch(() => undefined);
+  const existing = getShotStoryboard(host, shotId);
   if (!existing) return;
   const images = existing.images.filter(img => img.id !== imageId);
-  if (images.length === 0) deleteSceneStoryboard(host, sceneId);
-  else setSceneStoryboard(host, sceneId, { ...existing, images });
+  if (images.length === 0) deleteShotStoryboard(host, shotId);
+  else setShotStoryboard(host, shotId, { ...existing, images });
 }
 
-/** Delete every frame's PNG and remove the scene's storyboard entirely. */
-export async function removeStoryboard(sw: Screenwriter, host: ScriptEditorHost, documentId: string, sceneId: string): Promise<void> {
-  const existing = getSceneStoryboard(host, sceneId);
+/** Delete every frame's PNG and remove the shot's storyboard entirely. */
+export async function removeStoryboard(sw: Screenwriter, host: ScriptEditorHost, documentId: string, shotId: string): Promise<void> {
+  const existing = getShotStoryboard(host, shotId);
   if (existing) {
-    const flow = sw.createProductionImages(documentId, "storyboard", sceneId);
+    const flow = sw.createProductionImages(documentId, "storyboard", shotId);
     await Promise.all(existing.images.map(img => flow.delete(img.id).catch(() => undefined)));
   }
-  deleteSceneStoryboard(host, sceneId);
+  deleteShotStoryboard(host, shotId);
 }
 
 /**
- * One-click "generate the whole storyboard" (the script toolbar): replace any existing storyboard, store its title and
- * description, then draw every shot's frame (a frame that fails to draw is skipped; the titled storyboard still stands).
+ * Generate the whole storyboard for ONE shot: replace any existing frames, then draw each frame the model proposed
+ * (a frame that fails to draw is skipped). `frames` come from the `storyboard-from-shot` action; `referenceFrame`
+ * (1-based, earlier) reuses that frame's drawn image so a camera-move's frames stay consistent.
  */
-export async function applyStoryboard(
+export async function applyShotStoryboard(
   sw: Screenwriter,
   host: ScriptEditorHost,
   documentId: string,
-  sceneId: string,
-  result: StoryboardFromSceneResult,
+  shotId: string,
+  shotLabel: string,
+  result: StoryboardFromShotResult,
   scene: StoryboardScene,
   instructions?: string,
-): Promise<SceneStoryboard> {
-  await removeStoryboard(sw, host, documentId, sceneId);
-  const meta: StoryboardMeta = { shortTitle: result.shortTitle, detailedDescription: result.detailedDescription, instructions };
-  // Create the storyboard with its title/description up front, so it stands even if no frame draws.
-  setSceneStoryboard(host, sceneId, {
-    shortTitle: meta.shortTitle,
-    detailedDescription: meta.detailedDescription,
-    ...(instructions?.trim() ? { instructions: instructions.trim() } : {}),
-    images: [],
-  });
-  for (const shot of result.shots) {
+): Promise<ShotStoryboard> {
+  await removeStoryboard(sw, host, documentId, shotId);
+  const meta: StoryboardMeta = { caption: shotLabel, instructions };
+  setShotStoryboard(host, shotId, { caption: meta.caption, ...(instructions?.trim() ? { instructions: instructions.trim() } : {}), images: [] });
+  const drawnIds: (string | null)[] = [];
+  for (const frame of result.frames) {
     try {
-      await generateStoryboardFrame(sw, host, documentId, sceneId, { meta, description: shot.description, lines: shot.lines, scene });
+      const refId = frame.referenceFrame && frame.referenceFrame >= 1 && frame.referenceFrame <= drawnIds.length ? drawnIds[frame.referenceFrame - 1] : null;
+      const referenceImage = refId ? (await storyboardFrameDataUrl(sw, documentId, shotId, refId)) ?? undefined : undefined;
+      const record = await generateStoryboardFrame(sw, host, documentId, shotId, { meta, description: frame.description, scene, shotLabel, referenceImage });
+      drawnIds.push(record.id);
     } catch {
-      // Keep going: a storyboard with its title + description is still useful even if a frame could not be drawn.
+      drawnIds.push(null); // keep indices aligned so a later `referenceFrame` still resolves
     }
   }
-  return getSceneStoryboard(host, sceneId) ?? { ...meta, images: [] };
+  // If nothing drew (e.g. no image provider), don't leave an empty storyboard record behind.
+  const final = getShotStoryboard(host, shotId);
+  if (final && final.images.length === 0) {
+    deleteShotStoryboard(host, shotId);
+    return { caption: meta.caption, images: [] };
+  }
+  return final ?? { caption: meta.caption, images: [] };
 }

@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Storyboards: generate a line-art storyboard for a scene from the AI panel, see it listed by its title in the
- * Storyboards section, open it (title + description + frames), and delete it. Image generation needs a real image
- * provider, so under the e2e fixtures (AI_FIXTURE=1) the text — title and description — is produced but no frames
- * are drawn; the storyboard is still stored and shown, which is what this exercises.
+ * Shots, beats and storyboards. Under the e2e fixtures (AI_FIXTURE=1) the TEXT actions are deterministic — breaking a
+ * scene into shots, assigning a scene to a beat — while image generation needs a real provider, so this exercises the
+ * fixture-safe parts: insert shots (they appear in the script and in the storyboard section), create a beat and let
+ * the AI assign the scene to it, then see that beat's scenes on the beats page.
  */
 const newEmail = () => `e2e-sb-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 const synced = (page: Page) => expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced");
@@ -44,35 +44,45 @@ async function seedScene(page: Page) {
   await synced(page);
 }
 
-test("generate a storyboard for a scene, see it listed, open it, and delete it", async ({ page }) => {
+test("break a scene into shots, assign it to a beat, and see the beat's scenes", async ({ page }) => {
   await login(page);
   await createDoc(page, "Boarded");
   await seedScene(page);
 
-  // Put the caret in the scene, then generate its storyboard from the AI panel.
+  // Put the caret in the scene, then break it into shots from the AI panel.
   await page.locator(".wui-el", { hasText: "Charlotte sets a photograph" }).click();
   await page.getByTestId("ai-button").click();
-  await page.getByTestId("ai-action-storyboard").click();
-  await page.getByTestId("ai-storyboard-instructions").fill("Wide establishing shot, then a close on the photograph.");
-  await page.getByTestId("ai-storyboard-button").click();
+  await page.getByTestId("ai-action-insert-shots").click();
+  await page.getByTestId("ai-insert-shots-run").click();
   // First AI use asks for consent; accepting lets the queued call go ahead.
   await expect(page.getByTestId("ai-consent")).toBeVisible();
   await page.getByTestId("ai-consent-accept").click();
-  await expect(page.getByTestId("ai-storyboard-done")).toBeVisible();
+  await expect(page.getByTestId("ai-insert-shots-result")).toBeVisible();
 
-  // Close the AI panel and open the Storyboards section: the new storyboard is listed by its title.
-  await page.getByTestId("ai-button").click();
-  await page.getByTestId("rail-storyboards").click();
-  const nav = page.getByTestId("storyboards-navigation");
-  await expect(nav).not.toContainText("No storyboards yet");
-
-  // Opening it (auto-selected, the first item) shows the title and description; no frames under fixtures.
-  await expect(page.getByTestId("storyboard-detail")).toBeVisible();
-  await expect(page.getByTestId("storyboard-title")).not.toBeEmpty();
-  await expect(page.getByTestId("storyboard-description")).not.toBeEmpty();
-
-  // Delete it: the section falls back to its empty state.
-  await page.getByTestId("storyboard-delete").click();
-  await expect(nav).toContainText("No storyboards yet");
+  // The fixture inserts two SHOT headings; they appear in the script.
+  await expect(page.locator(".wui-el", { hasText: "WIDE - THE SCENE" })).toBeVisible();
   await synced(page);
+
+  // Add a beat from the Beats rail (its board fills the main pane), then let the AI assign the scene to it.
+  await page.getByTestId("ai-button").click(); // close the panel
+  await page.getByTestId("rail-beats").click();
+  await expect(page.getByTestId("beats-board")).toBeVisible(); // the board replaces the script editor
+  await page.getByTestId("beats-add-rail").click();
+  await page.getByTestId("beat-name-input").press("Enter"); // commit the default beat name (leaves it expanded)
+  await expect(page.getByTestId("beat-group")).toHaveCount(1);
+
+  // Back to the script to put the caret in the scene, then AI-assign it to the beat.
+  await page.getByTestId("rail-scenes").click();
+  await expect(page.getByTestId("script-editor")).toBeVisible();
+  await page.locator(".wui-el", { hasText: "Charlotte sets a photograph" }).click();
+  await page.getByTestId("ai-button").click();
+  await page.getByTestId("ai-action-assign-beat").click();
+  await page.getByTestId("ai-assign-beat-run").click();
+  await expect(page.getByTestId("ai-assign-beat-result")).toBeVisible();
+
+  // Back in the Beats rail, the beat (still expanded) shows its one assigned scene.
+  await page.getByTestId("ai-button").click();
+  await page.getByTestId("rail-beats").click();
+  await expect(page.getByTestId("beat-scene-row")).toHaveCount(1);
+  await expect(page.getByTestId("beat-scene-row")).toContainText("INT. OFFICE - DAY");
 });
