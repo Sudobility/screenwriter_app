@@ -1,6 +1,6 @@
 {
   "name": "screenwriter_app",
-  "version": "0.1.63",
+  "version": "0.1.64",
   "private": true,
   "type": "module",
   "description": "ViaInk web app (Vite + React): sign-in, dashboard, screenplay editor, snapshots",

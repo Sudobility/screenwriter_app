@@ -121,11 +121,16 @@ function Editor({ documentId }: { documentId: string }) {
   // When true the main pane shows the beats board (the script is hidden), the beats counterpart of a Catalog
   // selection; the sidebar's Beats rail turns this on and every other section/jump turns it off.
   const [beatsActive, setBeatsActive] = useState(false);
+  // Mobile (<768px) shows one `MasterDetailLayout` pane at a time: the sidebar (navigation) or the detail
+  // (content — script, entity, storyboard or beats). A document opens on the sidebar; every selection below
+  // flips to content, and the layout's own back button returns to the sidebar. On desktop this is inert.
+  const [mobileView, setMobileView] = useState<"navigation" | "content">("navigation");
   const selectEntity = (entityId: string | null, stageId: string | null = null) => {
     setSelectedStoryboardSceneId(null);
     setBeatsActive(false);
     setSelectedEntityId(entityId);
     setSelectedStageId(entityId ? stageId : null);
+    setMobileView("content");
   };
   // Revised pages list: switch to the Pages tab and scroll to that sheet once it is on screen.
   const [goPage, setGoPage] = useState<{ index: number } | null>(null);
@@ -156,24 +161,28 @@ function Editor({ documentId }: { documentId: string }) {
     setSelectedStageId(null);
     setBeatsActive(false);
     setViewRaw("edit");
+    setMobileView("content");
   }, []);
   const showEntity = useCallback((entityId: string, stageOrKey: string | null) => {
     setSelectedStoryboardSceneId(null);
     setBeatsActive(false);
     setSelectedEntityId(entityId);
     setSelectedStageId(stageOrKey);
+    setMobileView("content");
   }, []);
   const showStoryboard = useCallback((sceneId: string) => {
     setSelectedEntityId(null);
     setSelectedStageId(null);
     setBeatsActive(false);
     setSelectedStoryboardSceneId(sceneId);
+    setMobileView("content");
   }, []);
   const showBeats = useCallback(() => {
     setSelectedEntityId(null);
     setSelectedStageId(null);
     setSelectedStoryboardSceneId(null);
     setBeatsActive(true);
+    setMobileView("content");
   }, []);
   // From the AI panel's "View storyboard" link: show the storyboard and close the AI drawer so it's in view.
   const viewStoryboard = useCallback((sceneId: string) => {
@@ -391,6 +400,11 @@ function Editor({ documentId }: { documentId: string }) {
       <div className="relative flex-1 min-h-0 flex overflow-hidden print-flow" data-testid="editor-split">
         {host && (
           <MasterDetailLayout
+            // Below 768px the layout shows one pane at a time; `mobileView` picks it and every sidebar
+            // selection (above) flips to "content". The back button returns to the sidebar.
+            mobileView={mobileView}
+            onBackToNavigation={() => setMobileView("navigation")}
+            backButtonText="Menu"
             masterContent={
               <EditorSidebar
                 host={host}
@@ -401,7 +415,7 @@ function Editor({ documentId }: { documentId: string }) {
                 onShowScript={showScript}
                 onShowBeats={showBeats}
                 selectedStoryboardSceneId={selectedStoryboardSceneId}
-                onSelectStoryboard={sceneId => { setSelectedEntityId(null); setSelectedStageId(null); setSelectedStoryboardSceneId(sceneId); }}
+                onSelectStoryboard={showStoryboard}
               />
             }
             // No width cap: the script editor/pages content has never had one, and 1024px (the
