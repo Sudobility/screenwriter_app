@@ -8,7 +8,7 @@ import i18n, { type InitOptions } from "i18next";
 import Backend from "i18next-http-backend";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
-import { isLanguageSupported, SUPPORTED_LANGUAGES } from "./config/languages";
+import { isLanguageSupported, SUPPORTED_LANGUAGES } from "@sudobility/screenwriter_ui";
 
 function detectLanguageFromPath(): string {
   if (typeof window === "undefined") return "en";

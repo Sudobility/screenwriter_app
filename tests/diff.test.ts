@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { diffWords } from "../src/util/diff";
+import { diffWords } from "@sudobility/screenwriter_lib";
 
 const rebuild = (parts: ReturnType<typeof diffWords>, keep: "del" | "add") =>
   parts.filter(p => p.op === "same" || p.op === keep).map(p => p.text).join("");

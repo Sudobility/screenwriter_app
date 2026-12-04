@@ -9,6 +9,9 @@ export default {
   content: [
     "./index.html",
     "./src/**/*.{ts,tsx}",
+    // screenwriter_ui is a co-developed sibling checkout (source, not node_modules) — scan it so its
+    // Tailwind classes survive purge, matching how vite/tsconfig alias it to source.
+    "../screenwriter_ui/src/**/*.{ts,tsx}",
     "./node_modules/@sudobility/components/**/*.{js,jsx,ts,tsx}",
     "./node_modules/@sudobility/building_blocks/dist/**/*.{js,jsx}",
     "./node_modules/@sudobility/design/**/*.{js,jsx,ts,tsx}",

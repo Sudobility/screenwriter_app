@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findMatches, matchAtOrAfter, matchBefore, indexOfMatch, type FindElement, type FindMatch } from "../src/util/find-replace";
+import { findMatches, matchAtOrAfter, matchBefore, indexOfMatch, type FindElement, type FindMatch } from "@sudobility/screenwriter_lib";
 
 const doc: FindElement[] = [
   { id: "el_a", plain: "INT. HOUSE - DAY" },

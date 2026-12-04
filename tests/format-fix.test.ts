@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { commandHarness } from "../../writing_core/src/commands/test-harness";
 import type { ScriptEditorHost } from "@sudobility/writing_ui";
-import { describeFix, findFormatIssues, fixFormatting, removeElement, shownText } from "../src/util/format-fix";
-import { applyFix, fixEdits, noteFixContext } from "../src/util/note-fix";
-import { addNote, isNote, listNotes, nextNoteTitle } from "../src/util/notes";
-import { DEFAULT_PRINT_FONT, hasParagraphs, printableFor, renderPrintDoc, scriptFont } from "../src/util/print-item";
-import { ensureStoryEntity, findStoryEntity, setPlotMain, setSynopsis, setTheme, addSubplot, setSubplotField } from "../src/util/story-info";
-import { checkSceneReview } from "../src/util/review-scope";
-import { insertTechnique, placeholdersIn, techniqueById, TECHNIQUES } from "../src/util/techniques";
+import { describeFix, findFormatIssues, fixFormatting, removeElement, shownText } from "@sudobility/screenwriter_lib";
+import { applyFix, fixEdits, noteFixContext } from "@sudobility/screenwriter_lib";
+import { addNote, isNote, listNotes, nextNoteTitle } from "@sudobility/screenwriter_lib";
+import { DEFAULT_PRINT_FONT, hasParagraphs, printableFor, renderPrintDoc, scriptFont } from "@sudobility/screenwriter_ui";
+import { ensureStoryEntity, findStoryEntity, setPlotMain, setSynopsis, setTheme, addSubplot, setSubplotField } from "@sudobility/screenwriter_lib";
+import { checkSceneReview } from "@sudobility/screenwriter_lib";
+import { insertTechnique, placeholdersIn, techniqueById, TECHNIQUES } from "@sudobility/screenwriter_lib";
 
 function makeHost(rows: [string, string][] = []) {
   const h = commandHarness();

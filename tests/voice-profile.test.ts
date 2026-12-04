@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { VoiceProfile } from "@sudobility/screenwriter_types";
-import { readVoiceProfile, voiceProfilePatch } from "../src/util/voice-profile";
+import { readVoiceProfile, voiceProfilePatch } from "@sudobility/screenwriter_lib";
 
 const profile: VoiceProfile = {
   summary: "Clipped, wry, defensive.",

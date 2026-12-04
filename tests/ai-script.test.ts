@@ -9,8 +9,8 @@ import {
   readScene,
   replaceSceneBody,
   speakersIn,
-} from "../src/util/ai-script";
-import { mergeSkeleton, skeletonForAi } from "../src/util/character-skeleton";
+} from "@sudobility/screenwriter_lib";
+import { mergeSkeleton, skeletonForAi } from "@sudobility/screenwriter_lib";
 
 /** A real headless document behind the `ScriptEditorHost` shape (no session, no network). */
 function makeHost(rows: [string, string][] = []) {

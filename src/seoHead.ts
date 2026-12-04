@@ -1,5 +1,5 @@
 import { type SEOHeadConfig } from "@sudobility/seo_lib";
-import { SUPPORTED_LANGUAGES } from "./config/languages";
+import { SUPPORTED_LANGUAGES } from "@sudobility/screenwriter_ui";
 
 const APP_NAME = (import.meta.env.VITE_APP_NAME as string) || "HyperInk";
 const APP_DOMAIN = (import.meta.env.VITE_APP_DOMAIN as string) || "hyperink.app";

@@ -18,13 +18,14 @@
         "@sudobility/entity_client": "^0.0.63",
         "@sudobility/printing": "^0.1.2",
         "@sudobility/printing_core": "^0.1.1",
-        "@sudobility/screenwriter_client": "^0.1.33",
-        "@sudobility/screenwriter_lib": "^0.1.33",
-        "@sudobility/screenwriter_types": "^0.1.30",
+        "@sudobility/screenwriter_client": "^0.1.35",
+        "@sudobility/screenwriter_lib": "^0.1.36",
+        "@sudobility/screenwriter_types": "^0.1.32",
+        "@sudobility/screenwriter_ui": "^0.0.3",
         "@sudobility/seo_lib": "^0.0.53",
         "@sudobility/types": "^1.11.2",
-        "@sudobility/writing_core": "^0.1.11",
-        "@sudobility/writing_ui": "^0.1.20",
+        "@sudobility/writing_core": "^0.1.13",
+        "@sudobility/writing_ui": "^0.1.22",
         "@tanstack/react-query": "~5.104.5",
         "class-variance-authority": "~0.7.1",
         "clsx": "~2.1.1",
@@ -513,21 +514,23 @@
 
     "@sudobility/printing_core": ["@sudobility/printing_core@0.1.1", "https://npm.pkg.github.com/download/@sudobility/printing_core/0.1.1/07325cb431c32a730503240a82e90171eff4c5a9", { "peerDependencies": { "react": "^18.0.0 || ^19.0.0" } }, "sha512-DdaVXnOOETxjjFdr87KAcsN48dpjp9dbBOLqJHrC26JQJC9cKhiGCSl+6bjTubiVLScqlTIISTAj2qr6MpBPog=="],
 
-    "@sudobility/screenwriter_client": ["@sudobility/screenwriter_client@0.1.33", "https://npm.pkg.github.com/download/@sudobility/screenwriter_client/0.1.33/5507f76866032be31bb00047ca0971f9b2ed690a", { "dependencies": { "@sudobility/screenwriter_types": "^0.1.30", "@sudobility/writing_core": "^0.1.11", "yjs": "~13.6.33" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0" } }, "sha512-M7lOJbVwpYJ0ACTdZKL/XrjpSKdUakg6i3IJoEpOhBG2iJV6fAo49uUS5c2Pg1lAZg4s99Xa8ODKEjzHZxfAEg=="],
+    "@sudobility/screenwriter_client": ["@sudobility/screenwriter_client@0.1.35", "https://npm.pkg.github.com/download/@sudobility/screenwriter_client/0.1.35/c820830b363df7241234927b625451821354f350", { "dependencies": { "@sudobility/screenwriter_types": "^0.1.32", "@sudobility/writing_core": "^0.1.13", "yjs": "~13.6.33" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0" } }, "sha512-EVqdlAoM1bDGCO3QC8q1udKEpPI3SLZOUjZQjAzmXmR8/G903DpxElaSkihAMU5XaCGVF+ITf6KNX6UefwVZnQ=="],
 
-    "@sudobility/screenwriter_lib": ["@sudobility/screenwriter_lib@0.1.33", "https://npm.pkg.github.com/download/@sudobility/screenwriter_lib/0.1.33/632634cdad70e8450c9056e7dca2a36160458ec8", { "dependencies": { "@sudobility/screenwriter_client": "^0.1.33", "@sudobility/screenwriter_types": "^0.1.30", "@sudobility/writing_core": "^0.1.11", "yjs": "~13.6.33" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0", "zustand": ">=5.0.0" } }, "sha512-3hD9bqLbqSEuWebu7djXn+nbg4mMvoXBe9fyKi/ZP0FPVPLie7OK942ty6EvcdOcRU5jLdQAcPcVRgNsop+rZA=="],
+    "@sudobility/screenwriter_lib": ["@sudobility/screenwriter_lib@0.1.36", "https://npm.pkg.github.com/download/@sudobility/screenwriter_lib/0.1.36/7f813fb8c9b806c8019c01ae18be26d5f0b8aa2f", { "dependencies": { "@sudobility/screenwriter_client": "^0.1.35", "@sudobility/screenwriter_types": "^0.1.32", "@sudobility/writing_core": "^0.1.13", "yjs": "~13.6.33" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0", "zustand": ">=5.0.0" } }, "sha512-cblz2YV3hSfvmsf+SNA7DV6SvySg1Oucx906SzXqgsngP8V23YPQfnXM/oJxoMQW5YmukIAuyy9ZUwRNAM04Rg=="],
 
-    "@sudobility/screenwriter_types": ["@sudobility/screenwriter_types@0.1.30", "https://npm.pkg.github.com/download/@sudobility/screenwriter_types/0.1.30/5dc5c7b4d72fe16ff307962a5c7c93059fc69e43", { "dependencies": { "@sudobility/types": "^1.11.2", "@sudobility/writing_core": "^0.1.11", "lib0": "0.2.117", "zod": "~4.6.5" } }, "sha512-PUfSstK2+r6d8KD7Zl+qJPpX0umuKzh0jAcob3VZjnxnKFBG4XzWdRxxPjthjUIdzlr6MUcoDRcDTpaB6x5YsA=="],
+    "@sudobility/screenwriter_types": ["@sudobility/screenwriter_types@0.1.32", "https://npm.pkg.github.com/download/@sudobility/screenwriter_types/0.1.32/f22aceb39aa44e4563cdd4e02a5bfc911ad009aa", { "dependencies": { "@sudobility/types": "^1.11.2", "@sudobility/writing_core": "^0.1.13", "lib0": "0.2.117", "zod": "~4.6.5" } }, "sha512-OEO0PWLxmjBjwQhseLvjFDtptkFG1YNuTGfBSqvYqLaa+dXe4QdzyueUP+80/uesuyumWAaE1bK5nORDB/3Dug=="],
+
+    "@sudobility/screenwriter_ui": ["@sudobility/screenwriter_ui@0.0.3", "https://npm.pkg.github.com/download/@sudobility/screenwriter_ui/0.0.3/fbded70e2eec144654c3b1b2c363ede063e718a1", { "peerDependencies": { "@heroicons/react": ">=2.0.0", "@revenuecat/purchases-js": "~1.73.1", "@sudobility/auth_lib": "^0.0.134", "@sudobility/building_blocks": "^0.0.394", "@sudobility/components": "^5.3.78", "@sudobility/consumables_client": "^0.0.45", "@sudobility/consumables_pages": "^0.0.80", "@sudobility/design": "^1.1.72", "@sudobility/di": "^1.5.91", "@sudobility/di_web": "^0.1.293", "@sudobility/entity_client": "^0.0.63", "@sudobility/printing": "^0.1.2", "@sudobility/printing_core": "^0.1.1", "@sudobility/screenwriter_client": "^0.1.35", "@sudobility/screenwriter_lib": "^0.1.36", "@sudobility/screenwriter_types": "^0.1.32", "@sudobility/seo_lib": "^0.0.53", "@sudobility/types": "^1.11.2", "@sudobility/writing_core": "^0.1.13", "@sudobility/writing_ui": "^0.1.22", "@tanstack/react-query": "~5.104.5", "class-variance-authority": "~0.7.1", "clsx": "~2.1.1", "react": ">=18.0.0", "react-dom": ">=18.0.0", "react-router-dom": "~7.18.4", "tailwind-merge": "~3.7.0", "zustand": "~5.0.16" } }, "sha512-+kmchngsX4Nyf5u7q1/GTAwdqPL4szFpKUNllpv1Tc6hrLB9WzY9V6rARdeKTO8hUWvYuXl41K+G3XCygPcySQ=="],
 
     "@sudobility/seo_lib": ["@sudobility/seo_lib@0.0.53", "https://npm.pkg.github.com/download/@sudobility/seo_lib/0.0.53/6999c5a7a032f1f6418493ee260348df8bc809b5", { "peerDependencies": { "i18next": ">=23.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0", "react-helmet-async": ">=2.0.0", "react-i18next": ">=14.0.0", "react-router-dom": ">=6.0.0" } }, "sha512-XmZNallu40DybfyW7RgbXrZxIpnBAIlRVekYX18/NYRaxOKFU3n4j/1PMGQv4FplrlD8PPalKDZY55tp1owsoQ=="],
 
     "@sudobility/types": ["@sudobility/types@1.11.2", "https://npm.pkg.github.com/download/@sudobility/types/1.11.2/d6d0b1809eaca31ef737646032cc431111b58a49", {}, "sha512-gg+bPtcOGNETDt9oNdjcn7R22EfFWmRxMOhj0ADwulBJ9tJ4NaMaXkrTtkWF+figSDZqmD9a9kodgOHseq8gsQ=="],
 
-    "@sudobility/writing_core": ["@sudobility/writing_core@0.1.11", "https://npm.pkg.github.com/download/@sudobility/writing_core/0.1.11/11f122f09d3c16a782e2ff4b1b77005462bb2f34", { "dependencies": { "@noble/hashes": "~2.4.0", "harfbuzzjs": "1.6.1", "yjs": "~13.6.32", "zod": "~4.6.5" } }, "sha512-jjyK7zAlvVndPrSUNLITnSY97ZQurJxzdFCfiC0c+ghd2aD4w3q/Iy/XPaaepRnfbRNx8B65jZBNFIwHXENXvg=="],
+    "@sudobility/writing_core": ["@sudobility/writing_core@0.1.13", "https://npm.pkg.github.com/download/@sudobility/writing_core/0.1.13/3455895e356b1e2a7911b999f83899b2f96a362c", { "dependencies": { "@noble/hashes": "~2.4.0", "harfbuzzjs": "1.6.1", "yjs": "~13.6.32", "zod": "~4.6.5" } }, "sha512-6cUDzdealiehnh7Gyfidz3pY9TkZ5JqxPRl7GfJBDmW5wEB2tHmPweUkJQVE020ipdMXJsE80wy7q3p+vU192w=="],
 
-    "@sudobility/writing_formats": ["@sudobility/writing_formats@0.1.13", "https://npm.pkg.github.com/download/@sudobility/writing_formats/0.1.13/9d732475d3a33432789d285a15f2c9604d7045f1", { "dependencies": { "@sudobility/writing_core": "^0.1.11", "fast-xml-parser": "~5.11.1", "fflate": "~0.8.3" } }, "sha512-GKoLAaqt8fK6bdH0BnrpHQeQhqjzQ/m19Pgum04Y5iUWY69DpOydOvuxfNMMpaiwHsOiNstoK4IOG4+qP0kHHQ=="],
+    "@sudobility/writing_formats": ["@sudobility/writing_formats@0.1.15", "https://npm.pkg.github.com/download/@sudobility/writing_formats/0.1.15/daf6dff65e1f74ae6d6b9a34d99c3fd32b19a817", { "dependencies": { "@sudobility/writing_core": "^0.1.13", "fast-xml-parser": "~5.11.1", "fflate": "~0.8.3" } }, "sha512-umSP90WeTTpAUwL5ii5nrGin5PdhL8R66cdd4O0rLWD/winiXQBDQye3vQrJ9mtbLxgFklEmV3AdN19I6w6Jbw=="],
 
-    "@sudobility/writing_ui": ["@sudobility/writing_ui@0.1.20", "https://npm.pkg.github.com/download/@sudobility/writing_ui/0.1.20/a2a9830a275f420d568c7e277791417cae2b0948", { "dependencies": { "@sudobility/writing_core": "^0.1.11", "@sudobility/writing_formats": "^0.1.13" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-9kMC3IvHTi69rMEb/fWw9qJT49E92n5dOoGFY5gZe2fLDmnVRV+bq3vu73ESQulKxmswRFCOiPy80NEIvtWrdA=="],
+    "@sudobility/writing_ui": ["@sudobility/writing_ui@0.1.22", "https://npm.pkg.github.com/download/@sudobility/writing_ui/0.1.22/8b51288e240797371cb355028c83a06397cebd97", { "dependencies": { "@sudobility/writing_core": "^0.1.13", "@sudobility/writing_formats": "^0.1.15" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-ZX/yhFdzYvFkRh8MrGBHS/0mrHMYVybMt4U+L/yoG2KE/7n43Pr9rBqkPT8/H+p5wMMfRwFKx9jn78Mie5ViFQ=="],
 
     "@tanstack/query-core": ["@tanstack/query-core@5.104.5", "", {}, "sha512-Q94gI8Opd+CbdVNOdj8ZCyV8WqLYitrDq1t96Xc8WZT6lY0r5iRnJLXYDxMex7EEf2v+mXvn4FcjaBKSxXZQ9A=="],
 

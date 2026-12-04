@@ -45,20 +45,22 @@ PROJECTS=(
     # The React speed-view editor components. Depends only on writing_core.
     # Publishes to npm (public).
     "../writing_ui:30"
-    # Network client (REST + sync socket). Depends on screenwriter_types and
-    # writing_core. `private: true`: CI runs tests only, no publish.
-    "../screenwriter_client:0"
-    # Frontend business-logic library, between screenwriter_client and the UI.
-    # Depends on screenwriter_client, screenwriter_types and writing_core.
-    # `private: true`: CI runs tests only, no publish.
-    "../screenwriter_lib:0"
+    "../screenwriter_api:60"
     # The REST API service. Depends on screenwriter_types, writing_core and
     # writing_formats. `private: true`: CI runs tests only, no publish.
     "../screenwriter_api:0"
+    # Network client (REST + sync socket). Depends on screenwriter_types and
+    # writing_core. `private: true`: CI runs tests only, no publish.
+    "../screenwriter_client:60"
     # MCP server: a thin HTTP client over screenwriter_api's REST API — no
     # `@sudobility/*` sibling import at all, but versioned/pushed alongside
     # its natural pair. `private: true`: CI runs tests only, no publish.
     "../screenwriter_api_mcp:0"
+    # Frontend business-logic library, between screenwriter_client and the UI.
+    # Depends on screenwriter_client, screenwriter_types and writing_core.
+    # `private: true`: CI runs tests only, no publish.
+    "../screenwriter_lib:60"
+    "../screenwriter_ui:60"
     # The web app itself, last: it depends on screenwriter_client,
     # screenwriter_lib, screenwriter_types, writing_core and writing_ui, and
     # nothing depends on it. `private: true`, no CI workflow at all (kept out

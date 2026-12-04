@@ -12,32 +12,12 @@ import {
   type User,
 } from "firebase/auth";
 import { DevAuthPort, type AuthPort, type AuthUser } from "@sudobility/screenwriter_lib";
+import type { AuthBackend } from "@sudobility/screenwriter_ui";
 import { DEV_AUTH, FIREBASE_CONFIG } from "../config";
 
-/**
- * This app's auth surface, matching music_app's `AuthBackend` shape (observe/getToken/signInEmail/signUpEmail/
- * sendPasswordReset/signInGoogle/signOut — real Firebase email/password and Google), plus `devSignIn`, the
- * email-only bypass offered only when `VITE_DEV_AUTH=1` (see CLAUDE.md's Auth section). The sign-in calls return
- * the resulting `AuthUser` (not `Promise<void>`, unlike music_app's own shape) so `authBackendAsPort`'s
- * `AuthPort.signIn` can return it directly, with no race against `observe` having fired yet.
- */
-export interface AuthBackend {
-  observe(cb: (user: AuthUser | null) => void): () => void;
-  getToken(forceRefresh?: boolean): Promise<string | null>;
-  signInEmail(email: string, password: string): Promise<AuthUser>;
-  signUpEmail(email: string, password: string): Promise<AuthUser>;
-  /** Sends Firebase's password-reset link to `email`. */
-  sendPasswordReset(email: string): Promise<void>;
-  signInGoogle(): Promise<AuthUser>;
-  devSignIn(email: string): Promise<AuthUser>;
-  signOut(): Promise<void>;
-  /** Whether Google sign-in is offered at all (VITE_FIREBASE_* configured). Static for the process lifetime. */
-  readonly hasGoogle: boolean;
-  /** Whether Firebase email/password sign-in, sign-up and reset are offered (VITE_FIREBASE_* configured). */
-  readonly hasEmailPassword: boolean;
-  /** Whether the dev email-only bypass is offered (VITE_DEV_AUTH=1). Static for the process lifetime. */
-  readonly hasDevAuth: boolean;
-}
+// The `AuthBackend` contract now lives in @sudobility/screenwriter_ui (so AuthProvider/useAuth and this Firebase
+// implementation share one shape without the UI importing the app). Re-exported here for existing importers.
+export type { AuthBackend };
 
 const hasFirebaseConfig = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
 

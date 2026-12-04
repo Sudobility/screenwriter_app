@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ScriptEditorHost } from "@sudobility/writing_ui";
-import { matchRanges } from "../src/util/find-replace";
-import { compareOrder } from "../src/util/search/types";
-import { createProviders, type FindNav } from "../src/util/search/providers";
+import { matchRanges } from "@sudobility/screenwriter_lib";
+import { compareOrder } from "@sudobility/screenwriter_ui";
+import { createProviders, type FindNav } from "@sudobility/screenwriter_ui";
 
 const noopNav: FindNav = { showScript() {}, showEntity() {}, showStoryboard() {}, openTitlePanel() {} };
 

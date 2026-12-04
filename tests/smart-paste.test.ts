@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { commandHarness } from "../../writing_core/src/commands/test-harness";
 import type { ScriptEditorHost } from "@sudobility/writing_ui";
-import { insertRows, pastedRows, scriptRows } from "../src/util/ai-script";
-import { getOwnSkeleton, getStages } from "../src/util/character-skeleton";
-import { fromPasteEvent, htmlToStructuredText, pickClipboardText, tidyPlainText } from "../src/util/clipboard-text";
-import { ageKey, applyCharacters, applyPlots, findCharacter, planCharacters, planPlots } from "../src/util/smart-paste";
-import { ensureStoryEntity, findStoryEntity, getPlotMain, getSubplots, getTheme, setPlotMain, setSubplotField, setTheme, addSubplot } from "../src/util/story-info";
+import { insertRows, pastedRows, scriptRows } from "@sudobility/screenwriter_lib";
+import { getOwnSkeleton, getStages } from "@sudobility/screenwriter_lib";
+import { fromPasteEvent, htmlToStructuredText, pickClipboardText, tidyPlainText } from "@sudobility/screenwriter_lib";
+import { ageKey, applyCharacters, applyPlots, findCharacter, planCharacters, planPlots } from "@sudobility/screenwriter_lib";
+import { ensureStoryEntity, findStoryEntity, getPlotMain, getSubplots, getTheme, setPlotMain, setSubplotField, setTheme, addSubplot } from "@sudobility/screenwriter_lib";
 
 /** A real headless document behind the `ScriptEditorHost` shape (no session, no network). */
 function makeHost(rows: [string, string][] = []) {

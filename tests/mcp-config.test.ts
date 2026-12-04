@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KEY_PLACEHOLDER, mcpAddCommand, mcpJsonConfig } from "../src/util/mcp-config";
+import { KEY_PLACEHOLDER, mcpAddCommand, mcpJsonConfig } from "@sudobility/screenwriter_ui";
 
 describe("mcp config", () => {
   it("uses the env names the MCP package reads and swaps the placeholder for a revealed key", () => {
