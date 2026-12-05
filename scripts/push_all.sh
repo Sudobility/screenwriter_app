@@ -44,7 +44,8 @@ PROJECTS=(
     "../writing_formats:30"
     # The React speed-view editor components. Depends only on writing_core.
     # Publishes to npm (public).
-    "../writing_ui:30"
+    "../writing_ui:0"
+    "../writing_ui_rn:0"
     "../screenwriter_api:60"
     # The REST API service. Depends on screenwriter_types, writing_core and
     # writing_formats. `private: true`: CI runs tests only, no publish.
@@ -60,13 +61,15 @@ PROJECTS=(
     # Depends on screenwriter_client, screenwriter_types and writing_core.
     # `private: true`: CI runs tests only, no publish.
     "../screenwriter_lib:60"
-    "../screenwriter_ui:60"
+    "../screenwriter_ui:0"
+    "../screenwriter_ui_rn:60"
     # The web app itself, last: it depends on screenwriter_client,
     # screenwriter_lib, screenwriter_types, writing_core and writing_ui, and
     # nothing depends on it. `private: true`, no CI workflow at all (kept out
     # of this family's CI rollout on purpose) — this entry exists to version,
     # commit and push it like every other repo.
     "../screenwriter_app:0"
+    "../screenwriter_app_rn:0"
 )
 
 # Source reusable script: prefer local workflows repo, fall back to GitHub

@@ -68,20 +68,35 @@ export function createServices(): Services {
     baseUrl: API_URL,
     auth: authBackendAsPort(auth),
     offline: new IndexedDbOfflineDocStore(),
-    getSelectedEntityId: () =>
-      SHOW_ENTITIES && typeof localStorage !== "undefined"
-        ? selectedEntityId()
-        : null,
+    selectedEntity: {
+      get: () =>
+        SHOW_ENTITIES && typeof localStorage !== "undefined"
+          ? selectedEntityId()
+          : null,
+      set: (id) => {
+        if (typeof localStorage === "undefined") return;
+        if (id) {
+          localStorage.setItem(SELECTED_ENTITY_KEY, id);
+          localStorage.removeItem(LEGACY_SELECTED_ENTITY_KEY);
+        } else {
+          localStorage.removeItem(SELECTED_ENTITY_KEY);
+          localStorage.removeItem(LEGACY_SELECTED_ENTITY_KEY);
+        }
+      },
+    },
   });
   services = { screenwriter, auth, consumablesApiClient };
   return services;
 }
 
+const SELECTED_ENTITY_KEY = "screenwriter.selectedEntityId";
+const LEGACY_SELECTED_ENTITY_KEY = "screenwriter.selectedWorkspaceId";
+
 function selectedEntityId(): string | null {
-  const current = localStorage.getItem("screenwriter.selectedEntityId");
+  const current = localStorage.getItem(SELECTED_ENTITY_KEY);
   if (current) return current;
-  const legacy = localStorage.getItem("screenwriter.selectedWorkspaceId");
-  if (legacy) localStorage.setItem("screenwriter.selectedEntityId", legacy);
+  const legacy = localStorage.getItem(LEGACY_SELECTED_ENTITY_KEY);
+  if (legacy) localStorage.setItem(SELECTED_ENTITY_KEY, legacy);
   return legacy;
 }
 
