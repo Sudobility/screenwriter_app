@@ -1,6 +1,6 @@
 {
   "name": "screenwriter_app",
-  "version": "0.1.67",
+  "version": "0.1.68",
   "private": true,
   "type": "module",
   "description": "ViaInk web app (Vite + React): sign-in, dashboard, screenplay editor, snapshots",
@@ -25,13 +25,13 @@
     "@heroicons/react": "~2.2.0",
     "@revenuecat/purchases-js": "~1.73.1",
     "@sudobility/auth_lib": "^0.0.134",
-    "@sudobility/building_blocks": "^0.0.394",
-    "@sudobility/components": "^5.3.78",
+    "@sudobility/building_blocks": "^0.0.395",
+    "@sudobility/components": "^5.3.79",
     "@sudobility/consumables_client": "^0.0.45",
     "@sudobility/consumables_pages": "^0.0.80",
     "@sudobility/design": "^1.1.72",
     "@sudobility/di": "^1.5.91",
-    "@sudobility/di_web": "^0.1.293",
+    "@sudobility/di_web": "^0.1.294",
     "@sudobility/entity_client": "^0.0.63",
     "@sudobility/printing": "^0.1.2",
     "@sudobility/printing_core": "^0.1.1",
@@ -80,6 +80,6 @@
     "url": "https://github.com/Sudobility/screenwriter_app.git"
   },
   "peerDependencies": {
-    "@sudobility/components": "^5.3.78"
+    "@sudobility/components": "^5.3.79"
   }
 }
