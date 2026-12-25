@@ -1,6 +1,6 @@
 {
   "name": "screenwriter_app",
-  "version": "0.1.69",
+  "version": "0.1.70",
   "private": true,
   "type": "module",
   "description": "ViaInk web app (Vite + React): sign-in, dashboard, screenplay editor, snapshots",
@@ -24,15 +24,15 @@
   "dependencies": {
     "@heroicons/react": "~2.2.0",
     "@revenuecat/purchases-js": "~1.73.1",
-    "@sudobility/auth_lib": "^0.0.134",
-    "@sudobility/building_blocks": "^0.0.395",
-    "@sudobility/components": "^5.3.79",
-    "@sudobility/consumables_client": "^0.0.45",
-    "@sudobility/consumables_pages": "^0.0.80",
+    "@sudobility/auth_lib": "^0.0.135",
+    "@sudobility/building_blocks": "^0.0.396",
+    "@sudobility/components": "^5.3.80",
+    "@sudobility/consumables_client": "^0.0.46",
+    "@sudobility/consumables_pages": "^0.0.81",
     "@sudobility/design": "^1.1.72",
-    "@sudobility/di": "^1.5.91",
-    "@sudobility/di_web": "^0.1.294",
-    "@sudobility/entity_client": "^0.0.63",
+    "@sudobility/di": "^1.5.92",
+    "@sudobility/di_web": "^0.1.295",
+    "@sudobility/entity_client": "^0.0.64",
     "@sudobility/printing": "^0.1.2",
     "@sudobility/printing_core": "^0.1.1",
     "@sudobility/screenwriter_client": "^0.1.37",
@@ -80,6 +80,6 @@
     "url": "https://github.com/Sudobility/screenwriter_app.git"
   },
   "peerDependencies": {
-    "@sudobility/components": "^5.3.79"
+    "@sudobility/components": "^5.3.80"
   }
 }
