@@ -16,6 +16,8 @@ export default {
     "./node_modules/@sudobility/building_blocks/dist/**/*.{js,jsx}",
     "./node_modules/@sudobility/design/**/*.{js,jsx,ts,tsx}",
     "./node_modules/@sudobility/auth-components/**/*.{js,jsx,ts,tsx}",
+    // MCP approval page + connect panel (rendered by screenwriter_ui).
+    "./node_modules/@sudobility/mcp_pages/dist/**/*.js",
   ],
   darkMode: "class",
   theme: { extend: {} },

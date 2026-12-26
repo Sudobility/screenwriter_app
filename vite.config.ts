@@ -66,6 +66,8 @@ export default defineConfig({
       "@sudobility/building_blocks",
       "@sudobility/components",
       "@sudobility/screenwriter_ui",
+      // imported by screenwriter_ui (sibling source); resolve the app's one copy
+      "@sudobility/mcp_pages",
       "@sudobility/di_web",
       "@sudobility/di",
       "@sudobility/types",
