@@ -116,6 +116,7 @@ export default defineConfig({
     environment: "jsdom",
     include: ["tests/**/*.test.{ts,tsx}"],
     testTimeout: 30000,
+    hookTimeout: 30000,
     // Node/Vitest ESM interop for the sudobility UI packages (matches music_app's own vitest config).
     server: {
       deps: {
