@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { DocumentSession } from "@sudobility/screenwriter_lib";
-import { sessionToHost } from "@sudobility/screenwriter_ui";
+import { sessionToHost } from "../src/shell";
 
 function fakeSession() {
   const s = {

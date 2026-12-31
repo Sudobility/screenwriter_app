@@ -45,7 +45,6 @@ PROJECTS=(
     # The React speed-view editor components. Depends only on writing_core.
     # Publishes to npm (public).
     "../writing_ui:0"
-    "../writing_ui_rn:0"
     "../screenwriter_api:60"
     # The REST API service. Depends on screenwriter_types, writing_core and
     # writing_formats. `private: true`: CI runs tests only, no publish.
@@ -61,8 +60,9 @@ PROJECTS=(
     # Depends on screenwriter_client, screenwriter_types and writing_core.
     # `private: true`: CI runs tests only, no publish.
     "../screenwriter_lib:60"
-    "../screenwriter_ui:0"
-    "../screenwriter_ui_rn:60"
+    # One UI library for the web app and the React Native app. It publishes, so
+    # the apps wait for it.
+    "../screenwriter_ui:60"
     # The web app itself, last: it depends on screenwriter_client,
     # screenwriter_lib, screenwriter_types, writing_core and writing_ui, and
     # nothing depends on it. `private: true`, no CI workflow at all (kept out

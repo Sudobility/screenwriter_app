@@ -1,6 +1,6 @@
 {
   "name": "screenwriter_app",
-  "version": "0.1.75",
+  "version": "0.1.76",
   "private": true,
   "type": "module",
   "description": "ViaInk web app (Vite + React): sign-in, dashboard, screenplay editor, snapshots",
@@ -25,26 +25,25 @@
     "@heroicons/react": "~2.2.0",
     "@revenuecat/purchases-js": "~1.73.1",
     "@sudobility/auth_lib": ">=0.0.136",
-    "@sudobility/building_blocks": ">=0.0.405",
-    "@sudobility/components": "^5.3.85",
+    "@sudobility/building_blocks": ">=0.0.407",
+    "@sudobility/components": "^5.3.90",
     "@sudobility/consumables_client": ">=0.0.47",
-    "@sudobility/consumables_pages": "^0.1.5",
-    "@sudobility/design": "^1.1.73",
+    "@sudobility/consumables_pages": "^0.1.7",
+    "@sudobility/design": "^1.1.74",
     "@sudobility/di": "^1.5.92",
-    "@sudobility/di_web": "^0.1.299",
+    "@sudobility/di_web": "^0.1.300",
     "@sudobility/entity_client": ">=0.0.65",
-    "@sudobility/mcp_pages": "^0.4.5",
-    "@sudobility/printing": "^0.1.2",
-    "@sudobility/printing_core": "^0.1.1",
+    "@sudobility/mcp_pages": "^0.4.7",
+    "@sudobility/printing": "^0.2.1",
     "@sudobility/screenwriter_client": "^0.1.37",
-    "@sudobility/screenwriter_lib": "^0.1.39",
+    "@sudobility/screenwriter_lib": "^0.1.41",
     "@sudobility/screenwriter_types": "^0.1.34",
-    "@sudobility/screenwriter_ui": ">=0.0.7",
+    "@sudobility/screenwriter_ui": ">=0.0.11",
     "@sudobility/seo_lib": ">=0.0.53",
     "@sudobility/types": "^1.11.3",
-    "@sudobility/ui": ">=0.0.7",
+    "@sudobility/ui": ">=0.0.12",
     "@sudobility/writing_core": "^0.1.13",
-    "@sudobility/writing_ui": "^0.1.22",
+    "@sudobility/writing_ui": "^0.1.28",
     "@tanstack/react-query": "~5.104.5",
     "class-variance-authority": "~0.7.1",
     "clsx": "~2.1.1",
@@ -62,6 +61,8 @@
   },
   "devDependencies": {
     "@playwright/test": "~1.64.1",
+    "@testing-library/dom": "~10.4.2",
+    "@testing-library/react": "~16.3.3",
     "@types/node": "~26.6.5",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
@@ -82,6 +83,6 @@
     "url": "https://github.com/Sudobility/screenwriter_app.git"
   },
   "peerDependencies": {
-    "@sudobility/components": "^5.3.85"
+    "@sudobility/components": "^5.3.90"
   }
 }

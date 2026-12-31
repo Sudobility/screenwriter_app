@@ -4,7 +4,7 @@ import type { ScriptEditorHost } from "@sudobility/writing_ui";
 import { describeFix, findFormatIssues, fixFormatting, removeElement, shownText } from "@sudobility/screenwriter_lib";
 import { applyFix, fixEdits, noteFixContext } from "@sudobility/screenwriter_lib";
 import { addNote, isNote, listNotes, nextNoteTitle } from "@sudobility/screenwriter_lib";
-import { DEFAULT_PRINT_FONT, hasParagraphs, printableFor, renderPrintDoc, scriptFont } from "@sudobility/screenwriter_ui";
+import { DEFAULT_PRINT_FONT, hasParagraphs, printableFor, renderPrintDoc, scriptFont } from "../src/shell";
 import { ensureStoryEntity, findStoryEntity, setPlotMain, setSynopsis, setTheme, addSubplot, setSubplotField } from "@sudobility/screenwriter_lib";
 import { checkSceneReview } from "@sudobility/screenwriter_lib";
 import { insertTechnique, placeholdersIn, techniqueById, TECHNIQUES } from "@sudobility/screenwriter_lib";

@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
 const p = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
 const stub = (name: string) => p(`./src/stubs/${name}.ts`);
 
-// The co-developed sibling repos (screenwriter_lib/client/types, writing_ui/core) are ALSO published
+// The co-developed sibling repos (screenwriter_lib/client/types, writing_core) are ALSO published
 // to npm (package.json dependencies). Locally they are checked out next to this repo, so each alias
 // below points Vite at the sibling's live source — but ONLY when that sibling is actually present.
 // In a single-repo clone (e.g. Cloudflare Pages), the ../sibling dirs are absent, the alias is dropped,
@@ -26,16 +26,14 @@ export default defineConfig({
       ...siblingAlias("screenwriter_lib", "../screenwriter_lib/src/index.ts"),
       ...siblingAlias("screenwriter_client", "../screenwriter_client/src/index.ts"),
       ...siblingAlias("screenwriter_types", "../screenwriter_types/src/index.ts"),
-      ...siblingAlias("writing_ui", "../writing_ui/src/index.ts"),
       // writing_core's heavy layout/font engine lives behind a subpath so the root barrel stays light (see
-      // writing_core/src/engine.ts). writing_ui's lazy layout-engine.ts imports it; alias it to source too (the
+      // writing_core/src/engine.ts). writing_ui's lazy layout-engine imports it; alias it to source too (the
       // exact-match `siblingAlias` regex above does not cover subpaths), falling through to the published package
       // in a single-repo clone.
       ...(existsSync(p("../writing_core/src/engine.ts"))
         ? [{ find: /^@sudobility\/writing_core\/engine$/, replacement: p("../writing_core/src/engine.ts") }]
         : []),
       ...siblingAlias("writing_core", "../writing_core/src/index.ts"),
-      ...siblingAlias("screenwriter_ui", "../screenwriter_ui/src/index.ts"),
       ...(hasWritingCore
         ? [
             { find: /^yjs$/, replacement: p("../writing_core/node_modules/yjs/dist/yjs.mjs") },
@@ -53,10 +51,8 @@ export default defineConfig({
       "lib0",
       "react",
       "react-dom",
-      // react-router's Router context must be ONE copy: main.tsx mounts <BrowserRouter> and screenwriter_ui's
-      // App calls useRoutes(). When ui is consumed as sibling SOURCE it has its own node_modules copy (a newer
-      // ~7.18 patch than the app's), so without dedupe the two bind different contexts → "useRoutes() may be used
-      // only in the context of a <Router>". (Cloudflare installs one copy via hoisting; this guards local builds.)
+      // react-router's Router context must be ONE copy: main.tsx mounts <BrowserRouter> and the shell's App calls
+      // useRoutes().
       "react-router",
       "react-router-dom",
       "@tanstack/react-query",
@@ -66,7 +62,12 @@ export default defineConfig({
       "@sudobility/building_blocks",
       "@sudobility/components",
       "@sudobility/screenwriter_ui",
-      // imported by screenwriter_ui (sibling source); resolve the app's one copy
+      // @sudobility/writing_ui and @sudobility/screenwriter_ui are consumed as built packages (node_modules;
+      // dev-sync them from the siblings). ONE copy of each: their host contexts and writing_ui's per-host
+      // selection store must be shared by the app and by screenwriter_ui's components.
+      "@sudobility/writing_ui",
+      "@sudobility/ui",
+      // resolve the app's one copy
       "@sudobility/mcp_pages",
       "@sudobility/di_web",
       "@sudobility/di",
@@ -75,7 +76,7 @@ export default defineConfig({
   },
   build: {
     // The app's own code is small; its weight is writing_core's layout engine + ~10 MB of generated font/layout
-    // tables. The editor route is already code-split (lazy `EditorPage`, screenwriter_ui App.tsx) and the engine
+    // tables. The editor route is already code-split (lazy `EditorPage`, src/shell/App.tsx) and the engine
     // itself sits behind writing_ui's dynamic `import('./layout-engine')` → the `@sudobility/writing_core/engine`
     // subpath. That alone is NOT enough: the engine still leaked into the initial bundle because writing_core's
     // `commands/locking.ts` statically imported `layoutDocument` (now fixed — it goes through a runtime hook,
@@ -120,7 +121,9 @@ export default defineConfig({
     // Node/Vitest ESM interop for the sudobility UI packages (matches music_app's own vitest config).
     server: {
       deps: {
-        inline: [/@sudobility\/(building_blocks|components|auth-components|design)/],
+        // writing_ui (and the @sudobility/ui it is built on) too: inlined, its imports of writing_core / yjs go
+        // through the aliases above, so the tests run ONE writing_core and ONE Yjs.
+        inline: [/@sudobility\/(building_blocks|components|auth-components|design|writing_ui|screenwriter_ui|ui)/],
       },
     },
   },

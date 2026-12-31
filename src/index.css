@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 html, body, #root { height: 100%; margin: 0; }
-body { background: #f6f6f4; color: #1a1a1a; }
+/* The design theme's own page colours (variables emitted in services.ts), so light and dark both apply. */
+body { background: hsl(var(--background)); color: hsl(var(--foreground)); }
 
 /* Print / Save as PDF from the Pages view: only the sheets, one per physical page (sheet rules live in writing_ui). */
 @page { size: letter; margin: 0; }

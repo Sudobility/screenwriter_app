@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { LocalizationProvider, type Localizer } from "@sudobility/screenwriter_ui";
+import { LocalizationProvider, type Localizer } from "../shell";
 import { translatedArray } from "../util/i18n-array";
 
 /**

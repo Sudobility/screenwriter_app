@@ -14,10 +14,12 @@ import {
   HostServicesProvider,
   type AppConfig,
   type HostServices,
-} from "@sudobility/screenwriter_ui";
+} from "./shell";
 import { seoHeadConfig } from "./seoHead";
 import { AppLocalizationProvider } from "./app/LocalizationAdapter";
 import { ErrorBoundary } from "./app/ErrorBoundary";
+import { ScreenwriterUiHost } from "./config/screenwriterUi";
+import { WritingUiHost } from "./config/writingUi";
 import { createServices } from "./services";
 import {
   API_URL,
@@ -31,6 +33,10 @@ import {
 } from "./config";
 import "./i18n";
 import "./index.css";
+// The script editor's and page view's styles and the Courier Prime faces ship with @sudobility/writing_ui (the
+// web side of its `ScriptEditor` / `PageView` platform pairs). A file path, because the package's `exports`
+// has no CSS entry.
+import "../node_modules/@sudobility/writing_ui/src/platform/styles/editor.css";
 
 const services = createServices();
 // One QueryClient for the whole app: the client library's hooks read it from context.
@@ -79,7 +85,15 @@ createRoot(document.getElementById("root")!).render(
                         scripts/prerender.mjs waits for; pages may still render their own SEOHead to override. */}
                     <SEOHeadProvider config={seoHeadConfig}>
                       <SEOHead title={seoHeadConfig.appName} description={seoHeadConfig.appName} />
-                      <App />
+                      {/* Host services of @sudobility/writing_ui (icons, links, navigation): once, inside the
+                          router and i18n. */}
+                      <WritingUiHost>
+                        {/* Host services of @sudobility/screenwriter_ui (the editor's controls, panels,
+                            catalog and AI sections): once, beside the writing_ui host. */}
+                        <ScreenwriterUiHost>
+                          <App />
+                        </ScreenwriterUiHost>
+                      </WritingUiHost>
                     </SEOHeadProvider>
                   </BrowserRouter>
                 </CreditPaywallProvider>

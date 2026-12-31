@@ -12,7 +12,7 @@ import {
   type User,
 } from "firebase/auth";
 import { DevAuthPort, type AuthPort, type AuthUser } from "@sudobility/screenwriter_lib";
-import type { AuthBackend } from "@sudobility/screenwriter_ui";
+import type { AuthBackend } from "../shell";
 import { DEV_AUTH, FIREBASE_CONFIG } from "../config";
 
 // The `AuthBackend` contract now lives in @sudobility/screenwriter_ui (so AuthProvider/useAuth and this Firebase
