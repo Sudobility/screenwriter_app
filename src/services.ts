@@ -2,7 +2,7 @@ import { configureTheme } from "@sudobility/design";
 import { generateThemeCSS, retroTheme } from "@sudobility/design/themes";
 import { createFetchNetworkClient } from "@sudobility/screenwriter_client";
 import { ConsumablesApiClient, initializeConsumables } from "@sudobility/consumables_client";
-import { configureConsumablesWebAdapter, createConsumablesWebAdapter } from "@sudobility/consumables_pages";
+import { configureCreditPayments, createCreditAdapter } from "@sudobility/consumables_pages";
 import type { NetworkClient, NetworkRequestOptions, NetworkResponse } from "@sudobility/types";
 import {
   createScreenwriter,
@@ -58,9 +58,10 @@ export function createServices(): Services {
     creditProductsPath: "/api/v1/public/consumables/products",
     purchaseTargetPath: "/purchase-target",
   });
-  if (REVENUECAT_API_KEY) configureConsumablesWebAdapter(REVENUECAT_API_KEY);
+  // The web sells through RevenueCat Web Billing; without a key there is nothing to sell.
+  configureCreditPayments({ keys: { web: REVENUECAT_API_KEY } });
   initializeConsumables({
-    adapter: createConsumablesWebAdapter(),
+    adapter: createCreditAdapter(),
     apiClient: consumablesApiClient,
   });
   const screenwriter = createScreenwriter({

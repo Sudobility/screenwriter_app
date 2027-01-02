@@ -30,8 +30,6 @@ export const useUserSubscription = () => ({
 });
 
 export const refreshSubscription = async () => {};
-export const setRevenueCatUser = async () => {};
-export const clearRevenueCatUser = async () => {};
 
 export const SubscriptionService = class {
   async getSubscription() {

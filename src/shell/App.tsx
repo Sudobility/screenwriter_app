@@ -7,6 +7,7 @@ import { ScreenContainer } from "./components/shell/ScreenContainer";
 import { isLanguageSupported } from "./config/languages";
 import { useLang } from "./index";
 import { AboutPage } from "./pages/AboutPage";
+import { CheckoutPage } from "./pages/CheckoutPage";
 import { ContactPage } from "./pages/ContactPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { DocsPage } from "./pages/DocsPage";
@@ -122,6 +123,8 @@ export function App() {
             </RequireSignIn>
           }
         />
+        {/* Where the Windows app sends a buyer: on to the dashboard's credit store (see CheckoutPage). */}
+        <Route path="checkout" element={<CheckoutPage />} />
         <Route path="*" element={<CatchAll />} />
       </Route>
       <Route path="*" element={<LanguageRedirect isLanguageSupported={isLanguageSupported} />} />

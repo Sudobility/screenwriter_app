@@ -1,8 +1,10 @@
 import {
   useEffect,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import {
   BuildingOffice2Icon,
   MusicalNoteIcon,
@@ -40,6 +42,9 @@ import {
   CreditHistoryPage,
   ManageCreditCouponsPage,
   RedeemCreditCouponPage,
+  creditCheckoutProps,
+  useCheckoutRequest,
+  type CheckoutRequest,
 } from "@sudobility/consumables_pages";
 import { useScreenwriter, useSelectedEntity } from "@sudobility/screenwriter_lib";
 import { useAppConfig } from "../config/app-config";
@@ -52,17 +57,9 @@ import { dashboardCrumb, homeCrumb } from "../index";
 import { useSetPageConfig } from "../hooks/usePageConfig";
 import { useLang } from "../index";
 import { useHostServices } from "../config/host-services";
+import { dashboardSectionFromSearch, type DashboardSection } from "./dashboard-section";
 
-type Section =
-  | "projects"
-  | "entities"
-  | "members"
-  | "invitations"
-  | "credits"
-  | "history"
-  | "redeem"
-  | "manage-coupons"
-  | "api-keys";
+type Section = DashboardSection;
 const button =
   "rounded border border-neutral-300 px-3 py-2 text-sm hover:bg-neutral-50 disabled:opacity-50";
 const primary =
@@ -87,9 +84,13 @@ export function UserDashboardPage({ projectId }: { projectId?: string }) {
   // Selected entity lives in the lib store (persisted through an injected port) — no direct storage here.
   const { entityId: selectedEntityId, setEntityId: persistEntityId } = useSelectedEntity();
   const entityId = showEntities ? selectedEntityId ?? "" : "";
-  const [section, setSection] = useState<Section>("projects");
+  // A link can open a section (`?section=credits`, how the Windows app sends a buyer to the credit store);
+  // a project link keeps its project. On a phone the linked section is shown, not the menu.
+  const [searchParams] = useSearchParams();
+  const linkedSection = projectId ? null : dashboardSectionFromSearch(searchParams);
+  const [section, setSection] = useState<Section>(linkedSection ?? "projects");
   const [mobileView, setMobileView] = useState<"navigation" | "content">(
-    "navigation",
+    linkedSection ? "content" : "navigation",
   );
   const [admin, setAdmin] = useState(false);
 
@@ -106,6 +107,17 @@ export function UserDashboardPage({ projectId }: { projectId?: string }) {
       if (next) void refreshConsumablesBalance().catch(() => undefined);
     }
   }, [me.data?.personalEntityId, entities, entityId, persistEntityId]);
+  // A checkout link from the Windows app (`/:lang/checkout` -> here) names the workspace the credits are for:
+  // it becomes the current one, once, if it is one of this account's. The package it names is marked in the store.
+  const checkout = useCheckoutRequest(useLocation());
+  const checkoutWorkspace = showEntities && !projectId ? checkout?.workspaceId : undefined;
+  const appliedCheckoutWorkspace = useRef<string | null>(null);
+  useEffect(() => {
+    if (!checkoutWorkspace || appliedCheckoutWorkspace.current === checkoutWorkspace) return;
+    if (!entities.some((w) => w.id === checkoutWorkspace)) return;
+    appliedCheckoutWorkspace.current = checkoutWorkspace;
+    if (checkoutWorkspace !== entityId) changeWorkspace(checkoutWorkspace);
+  }, [checkoutWorkspace, entities, entityId]);
   useEffect(() => {
     void consumablesApiClient
       .listCreditCoupons()
@@ -237,7 +249,7 @@ export function UserDashboardPage({ projectId }: { projectId?: string }) {
       )}
     />
   ) : section === "credits" ? (
-    <CreditStore />
+    <CreditStore checkout={checkout} />
   ) : section === "history" ? (
     <CreditHistory onPurchase={() => choose("credits")} />
   ) : section === "redeem" ? (
@@ -588,12 +600,19 @@ function InvitationsView({
     </main>
   );
 }
-function CreditStore() {
+function CreditStore({ checkout }: { checkout: CheckoutRequest | null }) {
   // Data, copy and callbacks come from the shared hook, so the store page and
   // the paywall modal cannot drift apart. The dashboard section supplies its
   // own heading, so the store's own title is suppressed.
   const props = useCreditStore();
-  return <CreditStorePage {...props} labels={{ ...props.labels, title: "" }} />;
+  // A checkout link marks the package it names; the buyer still presses Buy.
+  return (
+    <CreditStorePage
+      {...props}
+      {...creditCheckoutProps(checkout)}
+      labels={{ ...props.labels, title: "" }}
+    />
+  );
 }
 
 function CreditHistory({ onPurchase }: { onPurchase(): void }) {

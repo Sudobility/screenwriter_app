@@ -353,7 +353,9 @@
     "purchaseCredits": "Purchase credits",
     "remaining": "{{count}} credits",
     "outOfCreditsTitle": "Out of credits",
-    "outOfCreditsBody": "You need more credits to run this. Nothing was charged."
+    "outOfCreditsBody": "You need more credits to run this. Nothing was charged.",
+    "checkoutOpened": "The credit store opened in your browser. Sign in there with this account to finish the purchase; your balance updates when you return.",
+    "checkoutOpenFailed": "Could not open the credit store in your browser ({{url}})."
   },
   "history": {
     "date": "Date",
